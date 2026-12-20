@@ -5,7 +5,7 @@
 # YuwanovoToolkit · 改模工具箱
 
 <p align="center">
-  <b>简体中文</b> · <a href="#english-short">English (short)</a>
+  <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="README_JP.md">日本語</a>
 </p>
 
 > **不用切 PS、不用装一堆插件、不用记公式。** 在 Unity 里看显存、压贴图、调颜色、查性能、找动骨 —— 全部一个窗口完成，改完直接看模型实时效果。
@@ -217,7 +217,7 @@ yuwanovo → 模型工具
   - VRChat SDK — 可选运行环境反射（不随包分发）；
   - Unity Editor API。
   完整说明与合规审核见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、[NOTICE](NOTICE) 与 [LICENSE_AUDIT.md](LICENSE_AUDIT.md)。
-- **文档素材**：README 顶部横幅 docs/assets/banner.svg 为本项目手绘原创 SVG（纯矢量渐变 / 文字 / 几何图形；无外部图片 / 字体 / 外链、无第三方素材 / 商标 Logo）；来源、权利与 SHA-256 见 [docs/assets/README.md](docs/assets/README.md)。
+- **文档素材**：README 顶部横幅 `docs/assets/banner.svg` 为本项目手绘原创 SVG（纯矢量渐变 / 文字 / 几何图形；无外部图片 / 字体 / 外链、无第三方素材 / 商标 Logo）；来源、权利与 SHA-256 见 [docs/assets/README.md](docs/assets/README.md)。
 - **商标**：VRChat（VRChat Inc.）、`Unity`（Unity Technologies）、`Adobe` / `Photoshop`（Adobe Inc.）为各自权利人商标；本项目为社区独立开源工具，**无关联、未获赞助或背书**。软件按 "AS IS" 提供；改模前请备份工程。
 - **仓库文档**：[AGENTS.md](AGENTS.md) · [CHANGELOG.md](CHANGELOG.md) · [LICENSE_AUDIT.md](LICENSE_AUDIT.md) · [PUBLISHING_CHECKLIST.md](PUBLISHING_CHECKLIST.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [NOTICE](NOTICE) · [LICENSE](LICENSE) · [docs/assets/README.md](docs/assets/README.md)。
 
@@ -227,6 +227,8 @@ yuwanovo → 模型工具
 
 **Yuwanovo Toolkit** is an MIT-licensed, Editor-only Unity plugin for VRChat avatar editing. One window bundles four tools: **texture optimizer** (VRAM accounting, one-click DXT + Crunch compression with automatic `.meta` backup/restore), **texture color tuner** (live scene preview, Photoshop-style hue/saturation/lightness/contrast, curves, colorize, relative-color conversion, levels, color balance, selective color; bakes to a new PNG and repoints materials without touching the original), **performance stats** (VRChat Avatar Performance panel: 30 metrics, over-limit highlighting, optional VRChat SDK reflection with local fallback) and **PhysBone stats** (parts → bones → full bone tree, sorting, Scene-view bone/radius/collider visualization). Verified on Unity 2022.3.22f1 / Windows x64 / Built-in / Linear; zero third-party runtime dependencies; no GPL/AGPL code. Not affiliated with or endorsed by Adobe, VRChat or Unity. See [AGENTS.md](AGENTS.md), [LICENSE_AUDIT.md](LICENSE_AUDIT.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for repository rules and notices.
 
+Full English README: [README_EN.md](README_EN.md) · 日本語版: [README_JP.md](README_JP.md)
+
 <div align="center">
 
 **把改模的琐碎留在编辑器里 🐾**
@@ -234,3 +236,7 @@ yuwanovo → 模型工具
 `MIT · Unity 2022.3 LTS+ · Editor-only · Zero runtime deps · Made with care`
 
 </div>
+
+<p align="center">
+  <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="README_JP.md">日本語</a>
+</p>

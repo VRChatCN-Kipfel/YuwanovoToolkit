@@ -3,7 +3,7 @@
 - **项目**：YuwanovoToolkit — https://github.com/VRChatCN-Kipfel/YuwanovoToolkit
 - **版本**：v1.0.0（首次开源版本）
 - **审核日期**：2026-12-20
-- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,283 行）、全部公开文档，以及 `docs/assets/` 自绘原创素材
+- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,283 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
 - **审核执行**：自动化代理（受仓库主人 TsumireNyaOfficial 委托）；审核结论由仓库主人复核
 - **声明**：本报告为工程合规自查记录，不构成法律意见；如需商业分发请按自身情况获得法律意见。
 
@@ -24,6 +24,7 @@
 5. **干净临时 Unity 工程验证**：用 Unity 2022.3.22f1 导入本插件，检查 C# 编译、Shader 导入与类型加载。
 6. **结构与文档核对**：核对 `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore` 与 `Editor/` 文件/`.meta` 完整性。
 7. **文档素材核对**：核查 `docs/assets/banner.svg` / `docs/assets/README.md` 的原创性、无外部图片/字体/外链、SHA-256 与 README 引用；并用无头浏览器渲染自检。
+8. **多语言文档核对**：核对 `README.md` / `README_EN.md` / `README_JP.md` 顶部与底部语言互跳、章节/表格同步；并用 GitHub Markdown API 渲染检查标题、章节与链接。
 
 ---
 
@@ -109,6 +110,13 @@
 - 展示方式：版式参考同组织 `RealTimeMaskPainter` 的 README 顶部 banner（`<div align="center"><img ...></div>`），但图形、配色、文案与四卡片构图均为本项目独立设计与绘制，非照搬。
 - 验证：无头浏览器渲染 banner（1260×400 画布截图）自检通过：标题/副标题/胶囊/右侧插画无重叠或溢出。
 
+### 3.8 [信息] 新增英文 / 日文 README 与三语互跳（2026-12-20）
+
+- 新增 `README_EN.md`、`README_JP.md`：与 `README.md` 逐节对应的完整英文 / 日文版本（banner、痛点、四模块能力表、三步开始、数据安全、质量与验证、技术一览、适合谁、贡献与仓库规范、许可与致谢）。
+- 三语互跳：三个 README 的顶部与底部均有语言切换（`简体中文 · English · 日本語`；当前语言加粗，其余为相对链接）；中文 README 的 `English (short)` 段落补充完整英文 / 日文版链接。
+- 内容规范：三语结构、能力表、功能开关/菜单路径与命令保持一致；编辑器中文字样界面按原名引用并附说明；不新增第三方素材；三语共用同一 `docs/assets/banner.svg` 与徽章。
+- 验证：三语 README 顶部/底部语言互跳链接目标文件存在；GitHub Markdown API 渲染 `README_EN.md` / `README_JP.md` 包含标题、章节与语言切换链接；结构自检通过；敏感扫描 0。
+
 ---
 
 ## 4. 源码原创性 / 相似性核查证据
@@ -147,7 +155,7 @@
 
 ### 6.1 仓库内容（本次提交）
 
-- 根文档：`AGENTS.md`、`README.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`；文档素材：`docs/assets/banner.svg`、`docs/assets/README.md`
+- 根文档：`AGENTS.md`、`README.md`、`README_EN.md`、`README_JP.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`；文档素材：`docs/assets/banner.svg`、`docs/assets/README.md`
 - `Editor/`：9 个源文件 + 9 个 `.meta` + `LICENSE.md` / `THIRD_PARTY_NOTICES.md` + 对应 `.meta`（共 22 个文件）
 - 无二进制、无第三方/真实图片（仅自绘原创矢量 `docs/assets/banner.svg`）；无模型、无 PSD、无 `*.unitypackage` / `*.zip`（发布资产通过 GitHub Releases 在主人确认后发布）
 
@@ -175,6 +183,7 @@
   - `ShaderUtil.ShaderHasError` 对 `Hidden/Yuwanovo/TextureTuner` 返回 **False**；`GetShaderMessages` 数量 **0**；
   - 反射加载类型：`YuwanovoWindow`、`TextureTunerModule`、`TextureOptimizerModule`、`ModelStatsModule`、`PhysBoneStatsModule` 全部 **True**。
 - **README 横幅**：无头浏览器渲染 `docs/assets/banner.svg`（1260×400 画面截图）自检通过：标题/副标题/胶囊标签/右侧卡片插画无重叠或溢出；SVG 无外部图片/字体/外链。
+- **多语言 README**：三语顶部/底部互跳链接目标文件存在；`README_EN.md` / `README_JP.md` 经 GitHub Markdown API 渲染包含标题、章节与语言切换链接。
 - 说明：作者本机主要 Unity 工程当前存在其它实验脚本的既有编译错误，Unity 不会刷新编译；因此本次验证使用干净临时工程，且仅验证本仓库 `Editor/` 源码（与主工程中 9 个源文件哈希一致）。该临时工程不进入仓库。
 - 调色算法回归：本次只修改了函数名、等价表达式与注释，数值等价验证通过；此前已与 Photoshop 逐项对照的行为（明度、色阶、色彩平衡、可选颜色、相对色转换、灰度、不透明度）保持不变。
 - **未执行**：GitHub `tag` / `Release`、unitypackage / zip 重新打包与 `SHA256SUMS.txt`（按规范等待仓库主人确认后执行）。仓库中已有的旧版 `.unitypackage` 不随仓库提交。

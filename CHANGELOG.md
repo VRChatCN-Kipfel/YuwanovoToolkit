@@ -47,6 +47,9 @@
   PhysBone 骨骼链；无外部图片 / 字体 / 外链 / 第三方素材），配套 `docs/assets/README.md`
   （来源、权利、SHA-256）；README 采用 banner → 标题 → 语言 → 要点 → 徽章 → 文档索引的
   版式（参考同组织项目的展示方式，图形、配色与文案为原创）。
+- **多语言 README**：新增 `README_EN.md` 与 `README_JP.md`（与中文版逐节同步的完整翻译）；
+  三个 README 的顶部与底部均加入语言切换（`简体中文 · English · 日本語`），banner / 徽章 / 文档链接保持一致。
+
 ### 已知限制
 
 - 调色行为以 Photoshop 为目标做人工/公开资料对照，并非 Adobe 官方实现，个别参数可能与

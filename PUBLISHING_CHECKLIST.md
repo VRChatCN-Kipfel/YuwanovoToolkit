@@ -12,6 +12,8 @@
 - [ ] 无真实模型/贴图/截图/PSD/字体/二进制进入仓库
 - [ ] `docs/assets/banner.svg` 与 `docs/assets/README.md` 存在；`README` 顶部横幅引用正确；`docs/assets/README.md` 记录来源/权利/SHA-256（与文件一致）
 - [ ] README 顶部横幅为自绘原创 SVG；无外部图片/字体/外链；素材变更已同步 `docs/assets/README.md` 与 `LICENSE_AUDIT.md`
+- [ ] `README.md`、`README_EN.md`、`README_JP.md` 内容同步；三个 README 顶部与底部的语言互跳入口正确（`简体中文 · English · 日本語`）
+- [ ] 三语 README 的 banner / 徽章 / 文档链接一致；命令、代码块、菜单路径保持原样
 - [ ] README 链接有效、与版本号一致
 
 ## B. 许可与合规
@@ -70,3 +72,5 @@
 - `origin/main` 指向 `VRChatCN-Kipfel/YuwanovoToolkit`，公开仓库与首次推送按本轮任务执行；
 - **tag / Release 未创建**：按仓库规范等待仓库主人明确确认。
 - 2026-12-20 后续：README 顶部视觉升级（自绘原创 SVG banner + `docs/assets/README.md`）；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md` 同步；**tag / Release 仍未创建**。
+
+- 2026-12-20 后续 2：新增完整英文 / 日文 README（`README_EN.md`、`README_JP.md`）与三语顶部/底部互跳；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md` 同步；**tag / Release 仍未创建**。

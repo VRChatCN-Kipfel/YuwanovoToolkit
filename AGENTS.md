@@ -47,7 +47,7 @@ git tag -l
 
 每轮必须确认下列结构完整（缺一即不合格，先修复再提交）：
 
-根目录：`AGENTS.md`、`README.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、
+根目录：`AGENTS.md`、`README.md`、`README_EN.md`、`README_JP.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、
 `LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`；
 素材目录：`docs/assets/banner.svg`、`docs/assets/README.md`（README 顶部横幅与权利/SHA-256 说明）。
 
@@ -62,7 +62,7 @@ git tag -l
 PowerShell 自检示例（在仓库根执行）：
 
 ```powershell
-$reqRoot = 'AGENTS.md','README.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+$reqRoot = 'AGENTS.md','README.md','README_EN.md','README_JP.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
             'LICENSE_AUDIT.md','CHANGELOG.md','PUBLISHING_CHECKLIST.md','.gitignore',
             'docs/assets/banner.svg','docs/assets/README.md'
 $reqEditor = 'YuwanovoWindow.cs','TextureOptimizerModule.cs','TextureTunerModule.cs',
@@ -116,7 +116,9 @@ foreach ($f in $reqEditor) {
 ```text
 .
 ├─ AGENTS.md                      # 本文件（仓库规范）
-├─ README.md                      # 项目主页/营销速览（亮点、三步开始、质量、贡献、许可）
+├─ README.md                      # 项目主页/营销速览（简体中文；顶部+底部语言互跳）
+├─ README_EN.md                   # English README（与 README.md / README_JP.md 顶部+底部互跳；内容同步）
+├─ README_JP.md                   # 日本語 README（与 README.md / README_EN.md 顶部+底部互跳；内容同步）
 ├─ LICENSE                        # MIT 全文（GitHub 许可证识别依据）
 ├─ NOTICE                         # 归属摘要
 ├─ THIRD_PARTY_NOTICES.md         # 第三方参考与商标声明
@@ -180,9 +182,9 @@ foreach ($f in $reqEditor) {
    `Shader error` 为 0。Unity 工程不可用/被阻塞时用干净临时工程验证并记录。
 4. **验证**（§1.3）：算法改动按列出的回归点验证；涉及数据写入时验证备份/还原；结束前清理
    测试残留（不留在仓库或用户工程）。
-5. **文档同步**：`README.md`（功能/步骤/技术/许可/致谢）、`CHANGELOG.md`（新版本）、
+5. **文档同步**：`README.md` / `README_EN.md` / `README_JP.md`（三语同步：功能/步骤/技术/许可/致谢；语言切换入口在顶部与底部）、`CHANGELOG.md`（新版本）、
    `LICENSE_AUDIT.md`（增量复核）、`THIRD_PARTY_NOTICES.md`/`NOTICE`（新增参考时）、`AGENTS.md`
-   （规范变更时）；README 顶部横幅或 `docs/assets/` 变更时同步 `docs/assets/README.md`（来源/权利/SHA-256）。版本号同步：README 徽章、CHANGELOG 顶部、LICENSE_AUDIT。
+   （规范变更时）；三语 README 内容/格式保持一致，语言切换入口放顶部与底部；`README.md` 顶部横幅或 `docs/assets/` 变更时同步 `docs/assets/README.md`（来源/权利/SHA-256）。版本号同步：README 徽章、CHANGELOG 顶部、LICENSE_AUDIT。
 6. **打包**（作者内部流程；只在发布前做）：重新从 `Editor/` 导出 `unitypackage`（含 `.meta`、
    `LICENSE.md`、`THIRD_PARTY_NOTICES.md`；无样例/截图/二进制）与公开 zip（源码+公开文档+
    `.gitignore`+unitypackage）；生成 `SHA256SUMS.txt`；对目录/zip/unitypackage 做敏感扫描。
