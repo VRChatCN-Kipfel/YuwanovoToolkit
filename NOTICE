@@ -1,0 +1,27 @@
+YuwanovoToolkit v1.0.0
+Copyright (c) 2026 yuwanovo contributors
+Licensed under the MIT License (see LICENSE).
+
+This distribution contains original plugin source code only (Editor/ C# and
+shader sources, .asmdef and Unity .meta files) and documentation. It has no
+third-party runtime dependencies and bundles no third-party binaries, textures,
+models, fonts or reference source code.
+
+Development-time references (public specifications, algorithm behavior and
+product behavior only; no source code copied or redistributed):
+  - FFmpeg libavfilter vf_selectivecolor (LGPL-2.1-or-later)
+      selective-color range and channel adjustment behavior;
+      reimplemented independently in HLSL (see THIRD_PARTY_NOTICES.md)
+  - W3C CSS Color Module Level 5 (public specification)
+      gamut-mapping idea (reduce saturation until in gamut, keep hue and lightness)
+  - Adobe Photoshop (product behavior reference only; no Adobe code, API or assets)
+  - VRChat SDK (optional reflection against a user-installed VRCSDK; not bundled)
+  - Unity Editor API (Unity; not bundled)
+
+Full details and license notes are in THIRD_PARTY_NOTICES.md.
+See LICENSE_AUDIT.md for the open-source license audit and
+PUBLISHING_CHECKLIST.md for public-release guidance.
+
+"VRChat", "Unity", "Adobe", and "Photoshop" are trademarks of their respective
+owners. This project is a community open-source tool and is not affiliated with
+or endorsed by them.

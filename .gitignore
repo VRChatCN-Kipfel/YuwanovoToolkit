@@ -1,0 +1,58 @@
+# YuwanovoToolkit — public repository ignore rules
+# Never commit author's internal workspace, reference source copies, real/third-party
+# assets, user projects, or screenshots containing such assets.
+
+# Unity project / generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+
+# Plugin runtime outputs / user projects
+Yuwanovo_Tuned/
+Yuwanovo_Backup/
+Assets/Yuwanovo_Tuned/
+Assets/Yuwanovo_Backup/
+Screenshots/
+
+# Author internal workspace / evidence / temp packaging
+work/
+research/
+tmp/
+dist/
+
+# Never commit release binaries or real/third-party assets
+*.unitypackage
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.tga
+*.bmp
+*.tif
+*.tiff
+*.exr
+*.fbx
+*.glb
+*.gltf
+*.blend
+*.psd
+*.psb
+*.mpmask
+
+# Unity .meta files ARE tracked (Editor/*.meta and Editor docs *.meta)
