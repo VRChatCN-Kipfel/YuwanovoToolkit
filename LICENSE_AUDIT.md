@@ -3,7 +3,7 @@
 - **项目**：YuwanovoToolkit — https://github.com/VRChatCN-Kipfel/YuwanovoToolkit
 - **版本**：v1.0.0（首次开源版本）
 - **审核日期**：2026-12-20
-- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,283 行）与全部公开文档
+- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,283 行）、全部公开文档，以及 `docs/assets/` 自绘原创素材
 - **审核执行**：自动化代理（受仓库主人 TsumireNyaOfficial 委托）；审核结论由仓库主人复核
 - **声明**：本报告为工程合规自查记录，不构成法律意见；如需商业分发请按自身情况获得法律意见。
 
@@ -17,12 +17,13 @@
 
 ## 1. 审核方法
 
-1. **清单核对**：检查 `Editor/` 全部源码、`.asmdef`（`references: []`，无第三方程序集引用）、无 NuGet / 无预编译 DLL / 无图片 / 无模型 / 无外部进程、无网络请求。
+1. **清单核对**：检查 `Editor/` 全部源码、`.asmdef`（`references: []`，无第三方程序集引用）、无 NuGet / 无预编译 DLL / 无第三方或真实图片 / 无模型 / 无外部进程、无网络请求（仅含自绘原创 `docs/assets/banner.svg`）。
 2. **来源搜索**：全仓库搜索 `Copyright / License / SPDX / GPL / LGPL / FFmpeg / CSS Color / Photoshop / Adobe / 参考 / 移植 / 来源 / http` 等；追溯开发期参考来源。
 3. **敏感信息扫描**：全仓库搜索本机绝对路径、用户名/主机名、真实模型名/作者名、凭据/Token/邮箱/联系方式。
 4. **数值等价验证**：对重写的单通道调整表达式与旧表达式做随机数值对比。
 5. **干净临时 Unity 工程验证**：用 Unity 2022.3.22f1 导入本插件，检查 C# 编译、Shader 导入与类型加载。
 6. **结构与文档核对**：核对 `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore` 与 `Editor/` 文件/`.meta` 完整性。
+7. **文档素材核对**：核查 `docs/assets/banner.svg` / `docs/assets/README.md` 的原创性、无外部图片/字体/外链、SHA-256 与 README 引用；并用无头浏览器渲染自检。
 
 ---
 
@@ -100,6 +101,14 @@
 - 贴图调色：相对色转换改用 HSL 加权距离（修复 RGB 距离误选紫色等）；不透明度对称控制输出 Alpha；`ParamSnapshot` 覆盖色阶/色彩平衡/可选颜色全部参数；只调不透明度时不被直通分支跳过；保存位置/备份原图选项；高级编辑开关仅在整体调整页出现；修复烘焙色彩空间与 Alpha 导入设置。
 - 以上均属于行为修复，不引入第三方代码。
 
+### 3.7 [信息] README 顶部新增自绘原创 SVG banner（2026-12-20）
+
+- 新增 `docs/assets/banner.svg`：本项目手写 SVG 横幅（1200×340；深蓝渐变底 + 青/琥珀/紫玻璃卡片；四张卡片分别示意调色轮盘与色卡、亮度曲线、统计条与 PhysBone 骨骼链；6 枚胶囊标签；无外部图片、无外部字体文件、无外链）。
+- 新增 `docs/assets/README.md`：记录用途、来源/权利（本项目原创，MIT）、SHA-256（与文件一致）与替换规则。
+- 权利与合规核验：纯矢量原创，无第三方/真实素材、无商标 Logo、无外部资源；敏感扫描通过（含 SVG 文本/属性）；README 顶部通过 `<img src="docs/assets/banner.svg" ... width="100%">` 引用，路径有效。
+- 展示方式：版式参考同组织 `RealTimeMaskPainter` 的 README 顶部 banner（`<div align="center"><img ...></div>`），但图形、配色、文案与四卡片构图均为本项目独立设计与绘制，非照搬。
+- 验证：无头浏览器渲染 banner（1260×400 画布截图）自检通过：标题/副标题/胶囊/右侧插画无重叠或溢出。
+
 ---
 
 ## 4. 源码原创性 / 相似性核查证据
@@ -130,6 +139,7 @@
 （`TsumireNyaOfficial <179639229+TsumireNyaOfficial@users.noreply.github.com>`，记录于 `AGENTS.md` 的提交规范章节）；
 本机代理配置只写在本地 `.git/config` 或命令环境变量中，不进入仓库文件。
 本仓库为新建仓库，无旧 git 历史需要清洗（首次提交前即完成过滤）。
+补充：`docs/assets/banner.svg` 与 `docs/assets/README.md` 的文本/属性（含 alt/aria 文案）亦经同套扫描，无本机路径、凭据、联系方式或真实模型名；其 SHA-256 与素材说明一致。
 
 ---
 
@@ -137,9 +147,9 @@
 
 ### 6.1 仓库内容（本次提交）
 
-- 根文档：`AGENTS.md`、`README.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`
+- 根文档：`AGENTS.md`、`README.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`；文档素材：`docs/assets/banner.svg`、`docs/assets/README.md`
 - `Editor/`：9 个源文件 + 9 个 `.meta` + `LICENSE.md` / `THIRD_PARTY_NOTICES.md` + 对应 `.meta`（共 22 个文件）
-- 无二进制、无图片、无模型、无 PSD、无 `*.unitypackage` / `*.zip`（发布资产通过 GitHub Releases 在主人确认后发布）
+- 无二进制、无第三方/真实图片（仅自绘原创矢量 `docs/assets/banner.svg`）；无模型、无 PSD、无 `*.unitypackage` / `*.zip`（发布资产通过 GitHub Releases 在主人确认后发布）
 
 ### 6.2 源文件清单与校验值
 
@@ -164,6 +174,7 @@
   - `Library/ScriptAssemblies/Yuwanovo.Editor.dll` 生成（约 101.5 KB）；
   - `ShaderUtil.ShaderHasError` 对 `Hidden/Yuwanovo/TextureTuner` 返回 **False**；`GetShaderMessages` 数量 **0**；
   - 反射加载类型：`YuwanovoWindow`、`TextureTunerModule`、`TextureOptimizerModule`、`ModelStatsModule`、`PhysBoneStatsModule` 全部 **True**。
+- **README 横幅**：无头浏览器渲染 `docs/assets/banner.svg`（1260×400 画面截图）自检通过：标题/副标题/胶囊标签/右侧卡片插画无重叠或溢出；SVG 无外部图片/字体/外链。
 - 说明：作者本机主要 Unity 工程当前存在其它实验脚本的既有编译错误，Unity 不会刷新编译；因此本次验证使用干净临时工程，且仅验证本仓库 `Editor/` 源码（与主工程中 9 个源文件哈希一致）。该临时工程不进入仓库。
 - 调色算法回归：本次只修改了函数名、等价表达式与注释，数值等价验证通过；此前已与 Photoshop 逐项对照的行为（明度、色阶、色彩平衡、可选颜色、相对色转换、灰度、不透明度）保持不变。
 - **未执行**：GitHub `tag` / `Release`、unitypackage / zip 重新打包与 `SHA256SUMS.txt`（按规范等待仓库主人确认后执行）。仓库中已有的旧版 `.unitypackage` 不随仓库提交。

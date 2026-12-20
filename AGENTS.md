@@ -48,7 +48,8 @@ git tag -l
 每轮必须确认下列结构完整（缺一即不合格，先修复再提交）：
 
 根目录：`AGENTS.md`、`README.md`、`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、
-`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`。
+`LICENSE_AUDIT.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore`；
+素材目录：`docs/assets/banner.svg`、`docs/assets/README.md`（README 顶部横幅与权利/SHA-256 说明）。
 
 `Editor/`：
 
@@ -62,7 +63,8 @@ PowerShell 自检示例（在仓库根执行）：
 
 ```powershell
 $reqRoot = 'AGENTS.md','README.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
-            'LICENSE_AUDIT.md','CHANGELOG.md','PUBLISHING_CHECKLIST.md','.gitignore'
+            'LICENSE_AUDIT.md','CHANGELOG.md','PUBLISHING_CHECKLIST.md','.gitignore',
+            'docs/assets/banner.svg','docs/assets/README.md'
 $reqEditor = 'YuwanovoWindow.cs','TextureOptimizerModule.cs','TextureTunerModule.cs',
              'ModelStatsModule.cs','PhysBoneStatsModule.cs','YuwanovoSession.cs',
              'YuwanovoSettings.cs','Yuwanovo.Editor.asmdef','YuwanovoTuner.shader',
@@ -122,6 +124,7 @@ foreach ($f in $reqEditor) {
 ├─ CHANGELOG.md                   # 版本变更（顶部为最新版本）
 ├─ PUBLISHING_CHECKLIST.md        # 发布前检查清单
 ├─ .gitignore                     # 禁止入库素材/构建产物/内部工作区
+├─ docs/assets/                   # 自绘原创文档素材：banner.svg + README.md（来源/权利/SHA-256）
 └─ Editor/                        # Unity Editor 插件源码（随仓库分发；含 .meta）
    ├─ Yuwanovo.Editor.asmdef / .meta
    ├─ YuwanovoWindow.cs            # 主窗口 + IYuwanovoModule + 导航栏
@@ -179,7 +182,7 @@ foreach ($f in $reqEditor) {
    测试残留（不留在仓库或用户工程）。
 5. **文档同步**：`README.md`（功能/步骤/技术/许可/致谢）、`CHANGELOG.md`（新版本）、
    `LICENSE_AUDIT.md`（增量复核）、`THIRD_PARTY_NOTICES.md`/`NOTICE`（新增参考时）、`AGENTS.md`
-   （规范变更时）。版本号同步：README 徽章、CHANGELOG 顶部、LICENSE_AUDIT。
+   （规范变更时）；README 顶部横幅或 `docs/assets/` 变更时同步 `docs/assets/README.md`（来源/权利/SHA-256）。版本号同步：README 徽章、CHANGELOG 顶部、LICENSE_AUDIT。
 6. **打包**（作者内部流程；只在发布前做）：重新从 `Editor/` 导出 `unitypackage`（含 `.meta`、
    `LICENSE.md`、`THIRD_PARTY_NOTICES.md`；无样例/截图/二进制）与公开 zip（源码+公开文档+
    `.gitignore`+unitypackage）；生成 `SHA256SUMS.txt`；对目录/zip/unitypackage 做敏感扫描。
@@ -223,8 +226,11 @@ foreach ($f in $reqEditor) {
   - 真实模型/贴图/PSD/截图、用户工程 `Assets/`、含其内容的截图、参考源码副本、内部证据归档；
   - 真实模型名/作者名（例如社区模型名、作者昵称）出现在源码注释或文档中；
     一律使用通用描述（如“模型根对象”）。
-- **截图/验证素材**：默认不随仓库或 Release 分发；README 使用文字/外部徽章链接。若未来需要
-  公开截图，仅使用自绘/自制、逐张确认权利的素材，并在素材说明中记录来源与许可。
+- **截图/验证素材**：默认不随仓库或 Release 分发。README 顶部横幅 `docs/assets/banner.svg` 为本项目
+  **手写原创 SVG**（纯矢量渐变 / 文字 / 几何图形；无外部图片 / 字体 / 外链 / 第三方素材 / 商标 Logo），
+  随仓库以 MIT 分发，来源/权利/SHA-256 记录在 `docs/assets/README.md`。若未来需要公开截图或新增
+  素材，仅使用自绘/自制、逐张确认权利的素材，并同步更新 `docs/assets/README.md`、`LICENSE_AUDIT.md`
+  与 `.gitignore` 放行规则；新增/替换素材须复扫。
 - **发布前敏感扫描（强制）**：对工作区、暂存内容、git 历史、zip、unitypackage 扫描
   （凭证/密钥/私钥/密码赋值/Token/Bearer/SSH 公钥/IPv4/联系账号/邮箱/绝对路径/用户名/
   主机名/个人工程名/真实模型名）；**真实敏感命中必须为 0**；唯一允许的邮箱是 GitHub noreply 提交身份。
@@ -280,7 +286,7 @@ git log --oneline HEAD..origin/main
 gh issue list --repo VRChatCN-Kipfel/YuwanovoToolkit --state open
 gh pr list --repo VRChatCN-Kipfel/YuwanovoToolkit --state open
 git diff --cached --stat
-# PowerShell 结构自检（见 §1.2）；敏感扫描（见 §5）：真实命中必须 0
+# PowerShell 结构自检（见 §1.2，含 docs/assets）；敏感扫描（见 §5）：真实命中必须 0
 # 源码与 Unity 工程同步；编译 0 error；Shader error 0；调色算法回归
 # 文档/版本：README、CHANGELOG、LICENSE_AUDIT、THIRD_PARTY_NOTICES 同步
 ```

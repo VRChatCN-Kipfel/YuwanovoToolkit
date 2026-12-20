@@ -10,6 +10,8 @@
 - [ ] `Editor/LICENSE.md`、`Editor/THIRD_PARTY_NOTICES.md` 及其 `.meta` 存在
 - [ ] 无 `Library/`、`Temp/`、`obj/`、`*.csproj`、`*.sln`、`*.unitypackage`、`*.zip` 入库
 - [ ] 无真实模型/贴图/截图/PSD/字体/二进制进入仓库
+- [ ] `docs/assets/banner.svg` 与 `docs/assets/README.md` 存在；`README` 顶部横幅引用正确；`docs/assets/README.md` 记录来源/权利/SHA-256（与文件一致）
+- [ ] README 顶部横幅为自绘原创 SVG；无外部图片/字体/外链；素材变更已同步 `docs/assets/README.md` 与 `LICENSE_AUDIT.md`
 - [ ] README 链接有效、与版本号一致
 
 ## B. 许可与合规
@@ -67,3 +69,4 @@
 - 本地仓库初始化、许可证审核与整改、文档同步已完成（见 `LICENSE_AUDIT.md`）；
 - `origin/main` 指向 `VRChatCN-Kipfel/YuwanovoToolkit`，公开仓库与首次推送按本轮任务执行；
 - **tag / Release 未创建**：按仓库规范等待仓库主人明确确认。
+- 2026-12-20 后续：README 顶部视觉升级（自绘原创 SVG banner + `docs/assets/README.md`）；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md` 同步；**tag / Release 仍未创建**。

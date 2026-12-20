@@ -1,29 +1,27 @@
 <div align="center">
-
-# Yuwanovo Toolkit · 改模工具箱
-
-**把 VRChat 改模的「贴图 / 颜色 / 性能 / PhysBone」四件事，一次性收进 Unity 的一个窗口。**
-
-[![License](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
-[![Unity](https://img.shields.io/badge/Unity-2022.3%20LTS%2B-111827.svg?logo=unity&logoColor=white)](#)
-[![Editor-only](https://img.shields.io/badge/Editor--only-yes-8b5cf6.svg)](#)
-[![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-ffb86b.svg)](#)
-[![Version](https://img.shields.io/badge/version-v1.0.0-7c5cff.svg)](#)
-[![GitHub](https://img.shields.io/badge/GitHub-VRChatCN--Kipfel%2FYuwanovoToolkit-181717.svg?logo=github&logoColor=white)](https://github.com/VRChatCN-Kipfel/YuwanovoToolkit)
-
-**简体中文** · [English (short)](#english-short)
-
+  <img src="docs/assets/banner.svg" alt="YuwanovoToolkit — Unity Editor VRChat avatar toolkit（贴图优化 · 实时调色 · 参数统计 · PhysBone 统计）" width="100%">
 </div>
 
-> **不用切 PS、不用装一堆插件、不用记公式。**
-> 在 Unity 里看显存、压贴图、调颜色、查性能、找动骨 —— 全部一个窗口完成，改完直接看模型实时效果。
+# YuwanovoToolkit · 改模工具箱
 
-**Yuwanovo Toolkit** 是一个 **Editor-only、MIT 开源、零第三方运行时依赖** 的 Unity 编辑器工具箱，面向 **VRChat 改模 / 角色制作 / 贴图与材质创作者**。它把改模过程中最常用的四步做成四个页签：**贴图优化 → 贴图调色 → 参数统计 → PhysBone 统计**。
+<p align="center">
+  <b>简体中文</b> · <a href="#english-short">English (short)</a>
+</p>
 
-- 🧵 **贴图优化** — 显存占用一屏看清，一键压缩 + 自动备份 + 可还原
-- 🎨 **贴图调色** — PS 式调色（色阶 / 色彩平衡 / 可选颜色 / 曲线 / 着色…），**场景实时预览**，满意再烘焙成新图
-- 📊 **参数统计** — 对齐 VRChat Avatar Performance 面板 30 项，超限标红；有 SDK 用官方统计，没有就本地估算
-- 🦴 **PhysBone 统计** — 部件 → 动骨 → 骨骼树，场景里直接画出骨骼链 / 影响半径 / 碰撞体框
+> **不用切 PS、不用装一堆插件、不用记公式。** 在 Unity 里看显存、压贴图、调颜色、查性能、找动骨 —— 全部一个窗口完成，改完直接看模型实时效果。
+
+**YuwanovoToolkit** 是一个 **Editor-only、MIT 开源、零第三方运行时依赖** 的 Unity 编辑器工具箱，面向 **VRChat 改模 / 角色制作 / 贴图与材质创作者**。它把改模过程中最常用的四步做成四个页签：**贴图优化 → 贴图调色 → 参数统计 → PhysBone 统计**。
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Unity-2022.3%20LTS%2B-111827.svg?logo=unity&logoColor=white" alt="Unity 2022.3 LTS+">
+  <img src="https://img.shields.io/badge/Editor--only-yes-8b5cf6.svg" alt="Editor-only">
+  <img src="https://img.shields.io/badge/runtime%20deps-0-ffb86b.svg" alt="No runtime dependencies">
+  <img src="https://img.shields.io/badge/version-v1.0.0-7c5cff.svg" alt="Version v1.0.0">
+  <a href="https://github.com/VRChatCN-Kipfel/YuwanovoToolkit"><img src="https://img.shields.io/badge/GitHub-VRChatCN--Kipfel%2FYuwanovoToolkit-181717.svg?logo=github&logoColor=white" alt="GitHub"></a>
+</p>
+
+**文档索引**：[仓库规范 AGENTS.md](AGENTS.md) · [更新日志](CHANGELOG.md) · [许可证审核](LICENSE_AUDIT.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发布检查](PUBLISHING_CHECKLIST.md) · [素材权利说明](docs/assets/README.md)
 
 ---
 
@@ -219,8 +217,9 @@ yuwanovo → 模型工具
   - VRChat SDK — 可选运行环境反射（不随包分发）；
   - Unity Editor API。
   完整说明与合规审核见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、[NOTICE](NOTICE) 与 [LICENSE_AUDIT.md](LICENSE_AUDIT.md)。
-- **商标**：`VRChat`（VRChat Inc.）、`Unity`（Unity Technologies）、`Adobe` / `Photoshop`（Adobe Inc.）为各自权利人商标；本项目为社区独立开源工具，**无关联、未获赞助或背书**。软件按 "AS IS" 提供；改模前请备份工程。
-- **仓库文档**：[AGENTS.md](AGENTS.md) · [CHANGELOG.md](CHANGELOG.md) · [LICENSE_AUDIT.md](LICENSE_AUDIT.md) · [PUBLISHING_CHECKLIST.md](PUBLISHING_CHECKLIST.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [NOTICE](NOTICE) · [LICENSE](LICENSE)。
+- **文档素材**：README 顶部横幅 docs/assets/banner.svg 为本项目手绘原创 SVG（纯矢量渐变 / 文字 / 几何图形；无外部图片 / 字体 / 外链、无第三方素材 / 商标 Logo）；来源、权利与 SHA-256 见 [docs/assets/README.md](docs/assets/README.md)。
+- **商标**：VRChat（VRChat Inc.）、`Unity`（Unity Technologies）、`Adobe` / `Photoshop`（Adobe Inc.）为各自权利人商标；本项目为社区独立开源工具，**无关联、未获赞助或背书**。软件按 "AS IS" 提供；改模前请备份工程。
+- **仓库文档**：[AGENTS.md](AGENTS.md) · [CHANGELOG.md](CHANGELOG.md) · [LICENSE_AUDIT.md](LICENSE_AUDIT.md) · [PUBLISHING_CHECKLIST.md](PUBLISHING_CHECKLIST.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [NOTICE](NOTICE) · [LICENSE](LICENSE) · [docs/assets/README.md](docs/assets/README.md)。
 
 ---
 

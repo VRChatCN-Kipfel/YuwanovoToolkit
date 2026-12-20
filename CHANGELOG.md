@@ -26,7 +26,7 @@
 
 ### 开源前整改 / 修复
 
-- **限可证合规**：新增根 `LICENSE`（MIT）、`NOTICE`、`THIRD_PARTY_NOTICES.md`、
+- **许可证合规**：新增根 `LICENSE`（MIT）、`NOTICE`、`THIRD_PARTY_NOTICES.md`、
   `LICENSE_AUDIT.md`、`PUBLISHING_CHECKLIST.md`、`AGENTS.md`；源码与着色器添加 SPDX 头；
   包内补充 `Editor/LICENSE.md` 与 `Editor/THIRD_PARTY_NOTICES.md`。
 - **着色器**：可选颜色/色彩平衡相关函数改为中性命名（`ChannelShift`、`ColorBalanceFold`），
@@ -41,6 +41,12 @@
   只调不透明度时不再被直通分支跳过；保存位置/备份原图选项；
   高级编辑开关仅在整体调整页显示。
 
+
+- **README / 文档视觉**：README 顶部改为自绘原创 SVG 横幅
+  `docs/assets/banner.svg`（1200×340，四张玻璃卡片示意调色轮盘、亮度曲线、统计条与
+  PhysBone 骨骼链；无外部图片 / 字体 / 外链 / 第三方素材），配套 `docs/assets/README.md`
+  （来源、权利、SHA-256）；README 采用 banner → 标题 → 语言 → 要点 → 徽章 → 文档索引的
+  版式（参考同组织项目的展示方式，图形、配色与文案为原创）。
 ### 已知限制
 
 - 调色行为以 Photoshop 为目标做人工/公开资料对照，并非 Adobe 官方实现，个别参数可能与

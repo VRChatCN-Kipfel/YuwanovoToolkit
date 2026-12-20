@@ -56,3 +56,6 @@ dist/
 *.mpmask
 
 # Unity .meta files ARE tracked (Editor/*.meta and Editor docs *.meta)
+
+# Self-made documentation artwork (original SVG; MIT): explicit allow; raster images stay ignored
+!docs/assets/*.svg
