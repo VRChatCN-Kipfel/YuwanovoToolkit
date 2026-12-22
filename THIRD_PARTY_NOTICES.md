@@ -69,6 +69,11 @@ This file is distributed with the plugin source and the release package
   `Type.GetType("VRC.SDKBase.Validation.Performance.AvatarPerformance, VRCSDKBase")`
   等反射读取官方统计；`PhysBoneStatsModule.cs` 通过类型名（`VRCPhysBone`、
   `VRCPhysBoneCollider` 等）识别组件；若无 SDK 则回退到本地估算。
+- **性能评级阈值**：`ModelStatsModule.cs` 的 30 项明细评级按 VRChat 官方文档
+  《Avatar Performance Ranking System》的 PC Limits 表
+  （https://creators.vrchat.com/avatars/avatar-performance-ranking-system/）与已安装 SDK 的
+  `StatsLevels` 资源核对；SDK 可用时直接读取官方 `GetPerformanceRatingForCategory`。
+  仅使用官方公开的阈值数字、评级名称与配色；**不复制 SDK 源码或资源文件，不分发 SDK**。
 - SDK 代码不随仓库或发布包分发；使用者应自行遵守 VRChat SDK 许可协议与 VRChat
   使用条款。
 

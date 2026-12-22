@@ -105,6 +105,12 @@ foreach ($f in $reqEditor) {
   原图可选备份到 `Yuwanovo_Backup`（跳过 `_tuned_` 结果图）；预览还原/崩溃恢复
   （`EditorPrefs` + `beforeAssemblyReload`）必须保留；材质修改带 `Undo.RecordObject`；
   贴图优化改 `.meta` 前必须备份到 `Library/Yuwanovo/Backups/<时间>`（含 manifest，可还原）。
+- **参数统计评级**：30 项明细必须按 VRChat 官方 PC（Windows）阈值给出
+  Excellent / Good / Medium / Poor / VeryPoor 评级（官方图标配色：绿/黄/红）；SDK 可用时
+  直接读取 `GetPerformanceRatingForCategory`，旧 SDK 缺少类别时用官方阈值 + 本地值兜底，官方
+  无评级项（如「解压大小」）保留原判定并标注「无官方评级」；**5 项主要指标卡片（BigRow 与 5 个调用）
+  的逻辑、阈值与展示保持不变**。修改阈值表或评级展示后，必须用 SDK 3.10.1/3.10.7（或当前官方
+  文档/SDK 资源）做逐项边界对照并记录 checks 与误差。当前基线：235/262 项检查、0 误差。
 - **贴图优化**：`R8`/`A8`/`R16` 等单通道格式不算“未压缩”；已压缩仅补 Crunch；保持分辨率与 mip；
   Packages 内只读贴图跳过；一键压缩完成后的统计与备份目录必须一致。
 - **会话同步**：四个模块在 `Draw()` 开头从 `YuwanovoSession.Root` 同步当前模型。
@@ -166,7 +172,9 @@ foreach ($f in $reqEditor) {
     `ParamSnapshot` 必须覆盖全部参数（含色阶/色彩平衡/可选颜色）。
   - `YuwanovoTuner.shader`：`Hidden/Yuwanovo/TextureTuner`；参数/属性一一对应（`_MainTex` 由
     Blit 提供）；属性用 `_Sc0.._Sc8` 独立 Vector（不要改回数组属性）；输出 Alpha 受不透明度控制。
-  - `ModelStatsModule`：SDK 对象字段可能为 `Nullable<T>`；反射失败必须回退且不抛异常。
+  - `ModelStatsModule`：SDK 对象字段可能为 `Nullable<T>`，**值也可能为 null**（`RawField` 必须先判 null）；
+    反射失败必须回退且不抛异常。30 项评级口径、旧 SDK 兜底与「无官方评级」规则见 §1.3；
+    5 项主要指标卡片（BigRow）保持不变。
   - `PhysBoneStatsModule`：组件可能缺失（空组件保护）；场景绘制不修改场景数据。
 - **性能/安全**：不长时间阻塞 Unity 主线程；大贴图预览使用临时 RT；不自动删除用户资源；
   任何批量写入都有备份、Undo 或确认弹窗。

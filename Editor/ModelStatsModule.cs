@@ -1,7 +1,9 @@
-﻿// yuwanovo —— 参数统计（对齐 VRChat Avatar Performance 面板）
+// yuwanovo —— 参数统计（对齐 VRChat Avatar Performance 面板）
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 yuwanovo contributors
-// 30 项全部模仿 VRChat 面板：名称用中文、格式"值/阈值"、超阈值标红。
+// 30 项：名称用中文、格式"值/Poor 上限"；评级按 VRChat 官方 PC 阈值
+// （已装 SDK 时直接读取官方 GetPerformanceRatingForCategory；否则按官方阈值对本地估值评级）。
+// 5 项主要指标卡片保持原有概览逻辑不变。
 // 无法在编辑器算出的项显示 —，不填假数字。
 using System;
 using System.Collections.Generic;
@@ -51,6 +53,9 @@ namespace Yuwanovo
         private int _maxParticles;
         private long _meshParticleTris;
         private bool _particleTrails;
+        private bool _particleCollision;
+        private int _trailRenderers;
+        private int _lineRenderers;
         private int _cloths;
         private int _clothVerts;
         private int _colliders;
@@ -59,6 +64,10 @@ namespace Yuwanovo
         private int _raycastChecks;
         private int _forwardedParams;
         private int _faceTrackingOps;
+
+        // 官方评级缓存：key = AvatarPerformanceCategory 枚举名（来自已安装的 VRChat SDK）。
+        // 值为 PerformanceRating（None=0, Excellent=1, Good=2, Medium=3, Poor=4, VeryPoor=5）。
+        private readonly Dictionary<string, int> _officialRatings = new Dictionary<string, int>();
 
         public void Draw()
         {
@@ -104,35 +113,51 @@ namespace Yuwanovo
             _showAll = EditorGUILayout.Foldout(_showAll, "更多参数（VRChat 面板 30 项）");
             if (_showAll)
             {
-            Row("解压大小", _unpackedMB.ToString("N2") + " MB（估算）", 0, 0);
-            Row("三角面总数", _triangles.ToString("N0"), 70000, 1);
-            Row("边界范围", string.Format("({0:F2}, {1:F2}, {2:F2})", _boundsSize.x, _boundsSize.y, _boundsSize.z), 0, 0);
-            Row("蒙皮网格", _skinnedMeshes.ToString("N0"), 16, 1);
-            Row("基本网格", _basicMeshes.ToString("N0"), 24, 1);
-            Row("材质槽", _materialSlots.ToString("N0"), 32, 1);
-            Row("PhysBone 变换", _physBoneTransforms.ToString("N0"), 256, 1);
-            Row("PhysBone 碰撞体", _physBoneColliders.ToString("N0"), 32, 1);
-            Row("PhysBone 碰撞检测", _physBoneCollisionChecks.ToString("N0"), 512, 1);
-            Row("触发器", _triggers.ToString("N0"), 32, 1);
-            Row("约束", _constraints.ToString("N0"), 350, 1);
-            Row("约束链长度", _constraintChain.ToString("N0"), 100, 1);
-            Row("动画器", _animators.ToString("N0"), 32, 1);
-            Row("骨骼", _totalBones.ToString("N0"), 400, 1);
-            Row("光源", _lights.ToString("N0"), 1, 1);
-            Row("粒子组件", _particleSystems.ToString("N0"), 16, 1);
-            Row("最大粒子总数", _maxParticles.ToString("N0"), 2500, 1);
-            Row("网格粒子三角面总数", _meshParticleTris.ToString("N0"), 5000, 1);
-            Row("粒子尾迹", _particleTrails ? "是" : "否", 0, 0);
-            Row("布料", _cloths.ToString("N0"), 1, 1);
-            Row("布料顶点数", _clothVerts.ToString("N0"), 200, 1);
-            Row("碰撞体", _colliders.ToString("N0"), 8, 1);
-            Row("刚体", _rigidbodies.ToString("N0"), 8, 1);
-            Row("音源", _audioSources.ToString("N0"), 8, 1);
-            Row("射线检测", _raycastChecks.ToString("N0"), 15, 1);
-            Row("Forwarded Parameters", _forwardedParams.ToString("N0"), 40, 1);
-            Row("Face Tracking Operations", _faceTrackingOps.ToString("N0"), 16000, 1);
+                EditorGUILayout.LabelField(
+                    "官方评级：Excellent / Good（绿）· Medium（黄）· Poor / VeryPoor（红），按 VRChat 官方 PC 阈值；"
+                    + (_statsFromSdk ? "已安装 SDK：优先直接读取官方评级。" : "未安装 SDK：数值为本地估算，评级按官方阈值计算。")
+                    + "值后的上限为该指标的 Poor 上限；官方无评级项保留原判定并标注。",
+                    EditorStyles.wordWrappedMiniLabel);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("参数", EditorStyles.miniBoldLabel, GUILayout.Width(160f));
+                    GUILayout.Label("数值 / Poor 上限", EditorStyles.miniBoldLabel);
+                    GUILayout.FlexibleSpace();
+                    GUILayout.Label("官方评级", EditorStyles.miniBoldLabel, GUILayout.Width(112f));
+                }
 
-            EditorGUILayout.Space(4f);
+                OfficialRow("解压大小", _unpackedMB.ToString("N2") + " MB（估算）", 0, 0, 0);
+                OfficialRow("三角面总数", _triangles.ToString("N0"), 70000, 1, OfficialInt("PolyCount", _triangles));
+                OfficialRow("边界范围", string.Format("({0:F2}, {1:F2}, {2:F2})", _boundsSize.x, _boundsSize.y, _boundsSize.z), 0, 0, OfficialBounds("AABB", _boundsSize));
+                OfficialRow("蒙皮网格", _skinnedMeshes.ToString("N0"), 16, 1, OfficialInt("SkinnedMeshCount", _skinnedMeshes));
+                OfficialRow("基本网格", _basicMeshes.ToString("N0"), 24, 1, OfficialInt("MeshCount", _basicMeshes));
+                OfficialRow("材质槽", _materialSlots.ToString("N0"), 32, 1, OfficialInt("MaterialCount", _materialSlots));
+                OfficialRow("PhysBone 变换", _physBoneTransforms.ToString("N0"), 256, 1, OfficialInt("PhysBoneTransformCount", _physBoneTransforms));
+                OfficialRow("PhysBone 碰撞体", _physBoneColliders.ToString("N0"), 32, 1, OfficialInt("PhysBoneColliderCount", _physBoneColliders));
+                OfficialRow("PhysBone 碰撞检测", _physBoneCollisionChecks.ToString("N0"), 512, 1, OfficialInt("PhysBoneCollisionCheckCount", _physBoneCollisionChecks));
+                OfficialRow("触发器", _triggers.ToString("N0"), 32, 1, OfficialInt("ContactCount", _triggers));
+                OfficialRow("约束", _constraints.ToString("N0"), 350, 1, OfficialInt("ConstraintsCount", _constraints));
+                OfficialRow("约束链长度", _constraintChain.ToString("N0"), 100, 1, OfficialInt("ConstraintDepth", _constraintChain));
+                OfficialRow("动画器", _animators.ToString("N0"), 32, 1, OfficialInt("AnimatorCount", _animators));
+                OfficialRow("骨骼", _totalBones.ToString("N0"), 400, 1, OfficialInt("BoneCount", _totalBones));
+                OfficialRow("光源", _lights.ToString("N0"), 1, 1, OfficialInt("LightCount", _lights));
+                OfficialRow("粒子组件", _particleSystems.ToString("N0"), 16, 1, OfficialInt("ParticleSystemCount", _particleSystems));
+                OfficialRow("最大粒子总数", _maxParticles.ToString("N0"), 2500, 1, OfficialInt("ParticleTotalCount", _maxParticles));
+                OfficialRow("网格粒子三角面总数", _meshParticleTris.ToString("N0"), 5000, 1, OfficialInt("ParticleMaxMeshPolyCount", _meshParticleTris));
+                OfficialRow("粒子尾迹", _particleTrails ? "是" : "否", 0, 0, OfficialBool("ParticleTrailsEnabled", _particleTrails));
+                OfficialRow("粒子碰撞", _particleCollision ? "是" : "否", 0, 0, OfficialBool("ParticleCollisionEnabled", _particleCollision));
+                OfficialRow("拖尾渲染器", _trailRenderers.ToString("N0"), 8, 1, OfficialInt("TrailRendererCount", _trailRenderers));
+                OfficialRow("线渲染器", _lineRenderers.ToString("N0"), 8, 1, OfficialInt("LineRendererCount", _lineRenderers));
+                OfficialRow("布料", _cloths.ToString("N0"), 1, 1, OfficialInt("ClothCount", _cloths));
+                OfficialRow("布料顶点数", _clothVerts.ToString("N0"), 200, 1, OfficialInt("ClothMaxVertices", _clothVerts));
+                OfficialRow("碰撞体", _colliders.ToString("N0"), 8, 1, OfficialInt("PhysicsColliderCount", _colliders));
+                OfficialRow("刚体", _rigidbodies.ToString("N0"), 8, 1, OfficialInt("PhysicsRigidbodyCount", _rigidbodies));
+                OfficialRow("音源", _audioSources.ToString("N0"), 8, 1, OfficialInt("AudioSourceCount", _audioSources));
+                OfficialRow("射线检测", _raycastChecks.ToString("N0"), 15, 1, OfficialInt("RaycastCount", _raycastChecks));
+                OfficialRow("Forwarded Parameters", _forwardedParams.ToString("N0"), 40, 1, OfficialInt("ForwardedParametersCount", _forwardedParams));
+                OfficialRow("Face Tracking Operations", _faceTrackingOps.ToString("N0"), 16000, 1, OfficialInt("FaceTrackingOperations", _faceTrackingOps));
+
+                EditorGUILayout.Space(4f);
             }
 
             EditorGUILayout.EndScrollView();
@@ -244,32 +269,172 @@ namespace Yuwanovo
 
         }
 
-        private static void Row(string name, string value, int threshold, int mode)
+        /// <summary>
+        /// 30 项明细的一行：名称 + 值/Poor 上限 + 官方评级。
+        /// rating = 0 表示官方数据没有明确等级：保留原有阈值配色（mode=1）或蓝色兜底（mode=0），并标注「无官方评级」。
+        /// </summary>
+        private static void OfficialRow(string name, string value, int poorLimit, int mode, int rating)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(name, EditorStyles.miniLabel, GUILayout.Width(160f));
 
                 string text = value;
-                if (threshold > 0) text = value + "/" + threshold.ToString("N0");
+                if (poorLimit > 0) text = value + "/" + poorLimit.ToString("N0");
 
-                Color prev = GUI.color;
-                if (threshold > 0 && mode == 1)
+                Color tone;
+                string badge;
+                if (rating >= 1 && rating <= 5)
                 {
-                    int v = ParseInt(value);
-                    if (v >= threshold) GUI.color = new Color(0.95f, 0.30f, 0.30f);
-                    else if (v >= threshold * 0.8f) GUI.color = new Color(0.95f, 0.70f, 0.25f);
-                    else GUI.color = new Color(0.40f, 0.85f, 0.45f);
+                    tone = RankColor(rating);
+                    badge = RankName(rating);
                 }
                 else
                 {
-                    GUI.color = new Color(0.75f, 0.85f, 0.95f);
+                    if (poorLimit > 0 && mode == 1)
+                    {
+                        int v = ParseInt(value);
+                        if (v >= poorLimit) tone = new Color(0.95f, 0.30f, 0.30f);
+                        else if (v >= poorLimit * 0.8f) tone = new Color(0.95f, 0.70f, 0.25f);
+                        else tone = new Color(0.40f, 0.85f, 0.45f);
+                    }
+                    else
+                    {
+                        tone = new Color(0.75f, 0.85f, 0.95f);
+                    }
+                    badge = "无官方评级";
                 }
 
-                GUILayout.Label(text, EditorStyles.boldLabel);
-                GUI.color = prev;
+                GUIStyle valueStyle = new GUIStyle(EditorStyles.boldLabel);
+                valueStyle.normal.textColor = tone;
+                GUILayout.Label(text, valueStyle);
+
                 GUILayout.FlexibleSpace();
+
+                GUIStyle badgeStyle = new GUIStyle(EditorStyles.miniBoldLabel);
+                badgeStyle.alignment = TextAnchor.MiddleRight;
+                badgeStyle.normal.textColor = rating >= 1 && rating <= 5 ? tone : new Color(0.62f, 0.65f, 0.72f);
+                GUILayout.Label(badge, badgeStyle, GUILayout.Width(112f));
             }
+        }
+
+        /// <summary>官方图标配色：Excellent/Good 绿、Medium 黄、Poor/VeryPoor 红。</summary>
+        private static Color RankColor(int rating)
+        {
+            switch (rating)
+            {
+                case 1:
+                case 2:
+                    return new Color(0.38f, 0.88f, 0.31f);   // #60e050 附近
+                case 3:
+                    return new Color(0.88f, 0.63f, 0.00f);   // #e0a000
+                case 4:
+                case 5:
+                    return new Color(0.88f, 0.31f, 0.25f);   // #e05040 附近
+                default:
+                    return new Color(0.75f, 0.85f, 0.95f);
+            }
+        }
+
+        private static string RankName(int rating)
+        {
+            switch (rating)
+            {
+                case 1: return "Excellent";
+                case 2: return "Good";
+                case 3: return "Medium";
+                case 4: return "Poor";
+                case 5: return "VeryPoor";
+                default: return "无官方评级";
+            }
+        }
+
+        // ---- 官方 PC（Windows）阈值判定（与 VRChat 官方文档 / SDK StatsLevels 资源一致）----
+        // 判定顺序：≤Excellent → Excellent，≤Good → Good，≤Medium → Medium，≤Poor → Poor，否则 VeryPoor。
+        // 注意：部分指标的 Good/Medium/Poor 上限相同（例如 Triangles 的 70000），中间等级不会出现，按官方顺序自然跳过。
+        private static int RateInt(double value, double excellent, double good, double medium, double poor)
+        {
+            const double eps = 1e-4;
+            if (value <= excellent + eps) return 1;
+            if (value <= good + eps) return 2;
+            if (value <= medium + eps) return 3;
+            if (value <= poor + eps) return 4;
+            return 5;
+        }
+
+        // Particle Trails / Collision Enabled：官方阈值为 False/False/True/True → false 为 Excellent，true 为 Medium。
+        private static int RateBool(bool value)
+        {
+            return value ? 3 : 1;
+        }
+
+        // Bounds Size：官方上限 2.5³ / 4³ / 5×6×5 / 5×6×5；超过 5×6×5 直接 VeryPoor（Poor 与 Medium 上限相同）。
+        private static int RateBounds(Vector3 size)
+        {
+            const float eps = 1e-4f;
+            if (size.x <= 2.5f + eps && size.y <= 2.5f + eps && size.z <= 2.5f + eps) return 1;
+            if (size.x <= 4f + eps && size.y <= 4f + eps && size.z <= 4f + eps) return 2;
+            if (size.x <= 5f + eps && size.y <= 6f + eps && size.z <= 5f + eps) return 3;
+            return 5;
+        }
+
+        // 有 SDK 官方评级就用官方评级；SDK 版本较旧、缺少该类别时用官方文档阈值 + 当前数值兜底。
+        // 阈值表与 VRChat 官方文档 PC 上限 / SDK StatsLevels 资源一致（2026-12 核对，3.10.1 与 3.10.7 相同）。
+        private int OfficialInt(string category, double value)
+        {
+            int rating;
+            if (_officialRatings.TryGetValue(category, out rating)) return rating;
+            switch (category)
+            {
+                case "PolyCount": return RateInt(value, 32000, 70000, 70000, 70000);
+                case "SkinnedMeshCount": return RateInt(value, 1, 2, 8, 16);
+                case "MeshCount": return RateInt(value, 4, 8, 16, 24);
+                case "MaterialCount": return RateInt(value, 4, 8, 16, 32);
+                case "PhysBoneTransformCount": return RateInt(value, 16, 64, 128, 256);
+                case "PhysBoneColliderCount": return RateInt(value, 4, 8, 16, 32);
+                case "PhysBoneCollisionCheckCount": return RateInt(value, 32, 128, 256, 512);
+                case "ContactCount": return RateInt(value, 8, 16, 24, 32);
+                case "ConstraintsCount": return RateInt(value, 100, 250, 300, 350);
+                case "ConstraintDepth": return RateInt(value, 20, 50, 80, 100);
+                case "AnimatorCount": return RateInt(value, 1, 4, 16, 32);
+                case "BoneCount": return RateInt(value, 75, 150, 256, 400);
+                case "LightCount": return RateInt(value, 0, 0, 0, 1);
+                case "ParticleSystemCount": return RateInt(value, 0, 4, 8, 16);
+                case "ParticleTotalCount": return RateInt(value, 0, 300, 1000, 2500);
+                case "ParticleMaxMeshPolyCount": return RateInt(value, 0, 1000, 2000, 5000);
+                case "TrailRendererCount": return RateInt(value, 1, 2, 4, 8);
+                case "LineRendererCount": return RateInt(value, 1, 2, 4, 8);
+                case "ClothCount": return RateInt(value, 0, 1, 1, 1);
+                case "ClothMaxVertices": return RateInt(value, 0, 50, 100, 200);
+                case "PhysicsColliderCount": return RateInt(value, 0, 1, 8, 8);
+                case "PhysicsRigidbodyCount": return RateInt(value, 0, 1, 8, 8);
+                case "AudioSourceCount": return RateInt(value, 1, 4, 8, 8);
+                case "RaycastCount": return RateInt(value, 1, 4, 8, 15);
+                case "ForwardedParametersCount": return RateInt(value, 10, 20, 30, 40);
+                case "FaceTrackingOperations": return RateInt(value, 2000, 4000, 8000, 16000);
+                default: return 0;
+            }
+        }
+
+        private int OfficialBool(string category, bool value)
+        {
+            int rating;
+            if (_officialRatings.TryGetValue(category, out rating)) return rating;
+            switch (category)
+            {
+                case "ParticleTrailsEnabled":
+                case "ParticleCollisionEnabled":
+                    return RateBool(value);
+                default:
+                    return 0;
+            }
+        }
+
+        private int OfficialBounds(string category, Vector3 value)
+        {
+            int rating;
+            if (_officialRatings.TryGetValue(category, out rating)) return rating;
+            return category == "AABB" ? RateBounds(value) : 0;
         }
 
         private static int ParseInt(string s)
@@ -400,6 +565,9 @@ namespace Yuwanovo
             _maxParticles = 0;
             _meshParticleTris = 0;
             _particleTrails = false;
+            _particleCollision = false;
+            _trailRenderers = 0;
+            _lineRenderers = 0;
             _cloths = 0;
             _clothVerts = 0;
             _colliders = 0;
@@ -408,6 +576,7 @@ namespace Yuwanovo
             _raycastChecks = 0;
             _forwardedParams = 0;
             _faceTrackingOps = 0;
+            _officialRatings.Clear();
 
             HashSet<int> seenMeshes = new HashSet<int>();
             HashSet<Material> mats = new HashSet<Material>();
@@ -434,6 +603,9 @@ namespace Yuwanovo
 
                 foreach (Collider col in root.GetComponentsInChildren<Collider>(true)) { if (col != null && col.GetType().Name != "VRCPhysBoneCollider") _colliders++; }
 
+                _trailRenderers += root.GetComponentsInChildren<TrailRenderer>(true).Length;
+                _lineRenderers += root.GetComponentsInChildren<LineRenderer>(true).Length;
+
                 ParticleSystem[] pss = root.GetComponentsInChildren<ParticleSystem>(true);
                 _particleSystems += pss.Length;
                 for (int pi = 0; pi < pss.Length; pi++)
@@ -442,6 +614,7 @@ namespace Yuwanovo
                     if (ps == null) continue;
                     _maxParticles += ps.main.maxParticles;
                     if (ps.trails.enabled) _particleTrails = true;
+                    if (ps.collision.enabled) _particleCollision = true;
 
                     ParticleSystemRenderer psr = ps.GetComponent<ParticleSystemRenderer>();
                     if (psr != null && psr.renderMode == ParticleSystemRenderMode.Mesh && psr.mesh != null)
@@ -539,12 +712,6 @@ namespace Yuwanovo
                             if (arr != null) _physBoneCollisionChecks += arr.Count;
                         }
 
-                        FieldInfo rcf = comp.GetType().GetField("collision");
-                        if (rcf != null)
-                        {
-                            FieldInfo rc = rcf.FieldType.GetField("radius");
-                            if (rc != null) _raycastChecks++;
-                        }
                     }
                     else if (tn == "VRCPhysBoneCollider") _physBoneColliders++;
                     else if (tn == "VRCContactSender" || tn == "VRCContactReceiver") _triggers++;
@@ -569,15 +736,8 @@ namespace Yuwanovo
                     if (tn.IndexOf("Constraint", StringComparison.OrdinalIgnoreCase) >= 0
                         && tn != "ConstraintManager") _constraints++;
 
-                    if (tn == "VRCExpressionParameters")
-                    {
-                        FieldInfo fi = comp.GetType().GetField("parameters");
-                        if (fi != null)
-                        {
-                            Array arr = fi.GetValue(comp) as Array;
-                            if (arr != null) _forwardedParams = arr.Length;
-                        }
-                    }
+                    // 官方 Raycasts = VRCRaycast 组件数量（不是 PhysBone 的碰撞设置）。
+                    if (tn == "VRCRaycast") _raycastChecks++;
                 }
             }
 
@@ -693,6 +853,15 @@ namespace Yuwanovo
                 Type statsT = Type.GetType("VRC.SDKBase.Validation.Performance.Stats.AvatarPerformanceStats, VRCSDKBase");
                 if (perfT == null || statsT == null) return false;
 
+                // 读取官方阈值资源（Validation/Performance/StatsLevels/...）；EnvConfig 正常启动时已调用，
+                // 这里再保底一次，避免评级时阈值集合还是 null。
+                try
+                {
+                    MethodInfo init = statsT.GetMethod("Initialize", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    if (init != null) init.Invoke(null, null);
+                }
+                catch (System.Exception) { }
+
                 object stats = Activator.CreateInstance(statsT, new object[] { false });
                 MethodInfo calc = perfT.GetMethod("CalculatePerformanceStats", BindingFlags.Public | BindingFlags.Static);
                 if (calc == null) return false;
@@ -716,8 +885,22 @@ namespace Yuwanovo
                 if (TryInt(stats, statsT, "constraintDepth", out i)) _constraintChain = i;
                 if (TryInt(stats, statsT, "clothCount", out i)) _cloths = i;
                 if (TryInt(stats, statsT, "clothMaxVertices", out i)) _clothVerts = i;
-                if (TryInt(stats, statsT, "trailRendererCount", out i)) { }
-                if (TryInt(stats, statsT, "lineRendererCount", out i)) { }
+                if (TryInt(stats, statsT, "trailRendererCount", out i)) _trailRenderers = i;
+                if (TryInt(stats, statsT, "lineRendererCount", out i)) _lineRenderers = i;
+                if (TryInt(stats, statsT, "particleMaxMeshPolyCount", out i)) _meshParticleTris = i;
+
+                // 以下字段来自较新的 SDK（3.10.6+）；旧版 SDK 没有时保留本地扫描值（Raycasts 按 VRCRaycast 组件数，
+                // Forwarded Parameters / Face Tracking Operations 本地无原生面捕配置时为 0）。
+                if (TryInt(stats, statsT, "raycastCount", out i)) _raycastChecks = i;
+                if (TryInt(stats, statsT, "forwardedParametersCount", out i)) _forwardedParams = i;
+                if (TryInt(stats, statsT, "faceTrackingOperations", out i)) _faceTrackingOps = i;
+
+                bool b;
+                if (TryBool(stats, statsT, "particleTrailsEnabled", out b)) _particleTrails = b;
+                if (TryBool(stats, statsT, "particleCollisionEnabled", out b)) _particleCollision = b;
+
+                object aabbObj = RawField(stats, statsT, "aabb");
+                if (aabbObj is Bounds) _boundsSize = ((Bounds)aabbObj).size;
 
                 double d;
                 if (TryDouble(stats, statsT, "textureMegabytes", out d)) _vramMB = d;
@@ -732,14 +915,42 @@ namespace Yuwanovo
                     if (TryInt(pb, pbt, "colliderCount", out i)) _physBoneColliders = i;
                 }
 
+                CollectOfficialRatings(stats, statsT);
+
                 Debug.Log(string.Format(
-                    "yuwanovo: 已用 VRChat SDK 官方统计（多边形 {0:N0} / 骨骼 {1:N0} / 材质槽 {2} / PhysBone 变换 {3} / 碰撞检测 {4}）",
-                    _triangles, _totalBones, _materialSlots, _physBoneTransforms, _physBoneCollisionChecks));
+                    "yuwanovo: 已用 VRChat SDK 官方统计（多边形 {0:N0} / 骨骼 {1:N0} / 材质槽 {2} / PhysBone 变换 {3} / 碰撞检测 {4} / 官方评级 {5} 项）",
+                    _triangles, _totalBones, _materialSlots, _physBoneTransforms, _physBoneCollisionChecks, _officialRatings.Count));
                 return true;
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
+                Debug.Log("yuwanovo: 读取 VRChat SDK 官方统计失败，改用本地估算：" + ex.GetType().Name + " " + ex.Message);
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// 读取 SDK 对每个官方类别的评级并缓存。SDK 版本较旧缺少某些类别（如 Raycasts / Face Tracking）时，
+        /// 这些类别不在字典里，由 OfficialInt/Bool/Bounds 用官方 PC 阈值兜底。
+        /// </summary>
+        private void CollectOfficialRatings(object stats, Type statsT)
+        {
+            _officialRatings.Clear();
+            Type categoryT = Type.GetType("VRC.SDKBase.Validation.Performance.AvatarPerformanceCategory, VRCSDKBase");
+            MethodInfo getRating = statsT.GetMethod("GetPerformanceRatingForCategory", BindingFlags.Instance | BindingFlags.Public);
+            if (categoryT == null || getRating == null) return;
+
+            foreach (object cat in Enum.GetValues(categoryT))
+            {
+                string name = Enum.GetName(categoryT, cat);
+                if (string.IsNullOrEmpty(name)) continue;
+                if (name == "None" || name == "Overall" || name == "AvatarPerformanceCategoryCount") continue;
+                try
+                {
+                    object rating = getRating.Invoke(stats, new object[] { cat });
+                    _officialRatings[name] = Convert.ToInt32(rating);
+                }
+                catch (System.Exception) { }
             }
         }
 
@@ -749,6 +960,7 @@ namespace Yuwanovo
             FieldInfo f = t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             if (f == null) return null;
             object v = f.GetValue(obj);
+            if (v == null) return null;
             Type ft = f.FieldType;
             if (ft.IsGenericType && ft.GetGenericTypeDefinition() == typeof(Nullable<>))
             {
@@ -772,6 +984,14 @@ namespace Yuwanovo
             object v = RawField(obj, t, name);
             if (v == null) return false;
             try { result = Convert.ToDouble(v); return true; } catch { return false; }
+        }
+
+        private static bool TryBool(object obj, Type t, string name, out bool result)
+        {
+            result = false;
+            object v = RawField(obj, t, name);
+            if (v == null) return false;
+            try { result = Convert.ToBoolean(v); return true; } catch { return false; }
         }
 
         private static string DumpVrcStats(GameObject go)
@@ -847,14 +1067,4 @@ namespace Yuwanovo
     }
 
 }
-
-
-
-
-
-
-
-
-
-
 

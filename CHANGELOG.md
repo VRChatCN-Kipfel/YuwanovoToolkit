@@ -49,12 +49,21 @@
   版式（参考同组织项目的展示方式，图形、配色与文案为原创）。
 - **多语言 README**：新增 `README_EN.md` 与 `README_JP.md`（与中文版逐节同步的完整翻译）；
   三个 README 的顶部与底部均加入语言切换（`简体中文 · English · 日本語`），banner / 徽章 / 文档链接保持一致。
+- **参数统计 30 项官方评级（2026-12-22）**：把「更多参数（VRChat 面板 30 项）」补齐为 30 项
+  （新增粒子碰撞 / 拖尾渲染器 / 线渲染器），并逐项给出评级结果：有官方等级的按 VRChat 官方
+  PC 评级（Excellent / Good / Medium / Poor / VeryPoor，官方绿/黄/红配色）。SDK 可用时直接读取
+  `GetPerformanceRatingForCategory`；SDK 较旧缺少 Raycasts / Forwarded Parameters /
+  Face Tracking Operations 时按官方阈值 + 本地值兜底，官方无评级的「解压大小」保留原判定并标注
+  「无官方评级」。5 项主要指标卡片（BigRow）逻辑、阈值与展示未改。同时修复：Raycasts 改为统计
+  `VRCRaycast` 组件数；Forwarded Parameters 不再把 Expression Parameters 数量当官方值；
+  可空 SDK 字段为 null 时不再导致整段官方统计回退。
 
 ### 已知限制
 
 - 调色行为以 Photoshop 为目标做人工/公开资料对照，并非 Adobe 官方实现，个别参数可能与
   最新 Photoshop 存在细微差异；以实机效果为准。
 - 已在 Unity 2022.3.22f1 / Windows / Built-in / Linear 下验证；URP/HDRP 及其它平台未验证。
-- 参数统计为编辑器内统计；最终数值请以上传后的 VRChat 面板为准。
+- 参数统计为编辑器内统计；最终数值请以上传后的 VRChat 面板为准。30 项评级按 VRChat 官方
+  PC（Windows）阈值，不覆盖 Quest/移动端；未安装 SDK 时数值为本地估算、评级按官方阈值套用。
 - 贴图优化改的是 `TextureImporter` 设置（分辨率/压缩/Crunch）；贴图内容与模型网格不变。
 - 相对色转换、着色、可选颜色等作用于整张颜色贴图；本版本不支持局部蒙版/图层叠加。

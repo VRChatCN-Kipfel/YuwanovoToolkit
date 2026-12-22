@@ -42,6 +42,7 @@
       （若本机工程被其它模块错误阻塞，用干净临时工程验证并记录）
 - [ ] `YuwanovoTuner.shader` 作为 Shader 资源导入无 `Shader error`
 - [ ] 修改调色算法时已做回归（明度/色阶/色彩平衡/可选颜色/相对色转换/灰度/不透明度）
+- [ ] 修改参数统计评级时已对照官方 SDK（3.10.1 / 3.10.7 或更高）与官方文档：30 项全部有评级或「无官方评级」标注；5 项主要指标卡片（BigRow）未改；记录检查数与误差
 - [ ] 数据安全：预览不改原贴图；烘焙写新文件；备份/恢复可用
 - [ ] 若打包发布：`YuwanovoToolkit_vX.Y.Z.unitypackage` 含 `Editor/` 全部源码/`shader`/
       `.meta`/`LICENSE.md`/`THIRD_PARTY_NOTICES.md`；公开 zip 为源码+公开文档+`.gitignore`；
@@ -74,3 +75,5 @@
 - 2026-12-20 后续：README 顶部视觉升级（自绘原创 SVG banner + `docs/assets/README.md`）；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md` 同步；**tag / Release 仍未创建**。
 
 - 2026-12-20 后续 2：新增完整英文 / 日文 README（`README_EN.md`、`README_JP.md`）与三语顶部/底部互跳；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md` 同步；**tag / Release 仍未创建**。
+
+- 2026-12-22 后续 3：参数统计 30 项接入 VRChat 官方 PC 评级（5 项主要指标卡片不变）；235/262 项边界对照 0 误差；`AGENTS.md`、`LICENSE_AUDIT.md`、`CHANGELOG.md`、`THIRD_PARTY_NOTICES.md`、三语 README 同步；**tag / Release 仍未创建**。

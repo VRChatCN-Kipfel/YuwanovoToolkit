@@ -2,8 +2,8 @@
 
 - **项目**：YuwanovoToolkit — https://github.com/VRChatCN-Kipfel/YuwanovoToolkit
 - **版本**：v1.0.0（首次开源版本）
-- **审核日期**：2026-12-20
-- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,283 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
+- **审核日期**：2026-12-20（2026-12-22 增补参数统计官方评级复核）
+- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,493 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
 - **审核执行**：自动化代理（受仓库主人 TsumireNyaOfficial 委托）；审核结论由仓库主人复核
 - **声明**：本报告为工程合规自查记录，不构成法律意见；如需商业分发请按自身情况获得法律意见。
 
@@ -12,6 +12,8 @@
 ## 0. 一句话结论
 
 **整改后通过。** 本项目为原创实现，以 **MIT** 许可证发布，**无第三方运行时依赖**，不包含 GPL / AGPL / LGPL 代码、第三方二进制或真实素材；开发期参考了 FFmpeg `vf_selectivecolor`（LGPL-2.1-or-later）等公开算法行为、公开规范与产品行为，但**未复制源码、未链接、未随包分发**。本次整改修复了：着色器中直接归因 FFmpeg 的注释与同名函数、未使用函数、源码注释中的真实模型名、缺失的许可/声明/规范文件、以及源码 `.meta` 未入仓的问题。**无阻塞性许可证风险。**
+
+2026-12-22 增补：参数统计 30 项接入 VRChat 官方 PC 评级（详见 §3.9）。官方阈值/评级名称/配色仅作为公开事实数据参考并注明来源；未复制 VRChat SDK 源码或资源文件，许可结论不变。
 
 ---
 
@@ -25,6 +27,7 @@
 6. **结构与文档核对**：核对 `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`PUBLISHING_CHECKLIST.md`、`.gitignore` 与 `Editor/` 文件/`.meta` 完整性。
 7. **文档素材核对**：核查 `docs/assets/banner.svg` / `docs/assets/README.md` 的原创性、无外部图片/字体/外链、SHA-256 与 README 引用；并用无头浏览器渲染自检。
 8. **多语言文档核对**：核对 `README.md` / `README_EN.md` / `README_JP.md` 顶部与底部语言互跳、章节/表格同步；并用 GitHub Markdown API 渲染检查标题、章节与链接。
+9. **官方评级核对**：对照 VRChat 官方文档 PC Limits 表与已安装 SDK 3.10.1 / 3.10.7 的 `StatsLevels` 资源，把插件兜底阈值判定与 `GetPerformanceRatingForCategory` 在全部阈值边界逐项比对（235 / 262 项，0 不匹配）。
 
 ---
 
@@ -36,6 +39,7 @@
 | **Unity Editor API**（`UnityEditor` / `UnityEngine`） | Unity 专有许可（随 Unity 安装） | 仅调用公开 Editor API；不复制/不重分发 Unity 代码 | 否 | 正常使用；使用者须遵守 Unity 许可 |
 | **.NET Standard 2.1 / `System.*`** | .NET 基金会 / MIT 等开源许可（随 Unity 运行时） | 仅使用标准库 | 否 | 正常使用，无额外分发义务 |
 | **VRChat SDK**（`VRCSDKBase` 等） | VRChat SDK 许可（使用者自行安装） | 仅在已安装时通过反射读取公开性能统计；PhysBone 组件仅按类型名识别 | 否（不捆绑、不依赖） | 正常使用；无 SDK 时回退本地估算；不复制 SDK 代码 |
+| **VRChat 官方性能评级阈值**（官方文档 PC Limits 表 / SDK `StatsLevels` 资源） | 官方公开文档 / 数据 | 参考官方文档与 SDK 阈值，内嵌 30 项 PC 阈值数字用于旧 SDK / 无 SDK 兜底；SDK 可用时直接读取 `GetPerformanceRatingForCategory` | 阈值数字在源码中；不分发 SDK 源码 / 资源文件 | 公开事实数据，已注明来源；不复制 SDK 实现 |
 | **FFmpeg — `libavfilter/vf_selectivecolor`** | **LGPL-2.1-or-later** | 开发期参考**算法行为**（范围权重、单通道调整、相对/绝对模式）；HLSL 独立重写 | 否（无源码/无二进制/无链接） | 仅算法/行为参考，未复制代码；无 LGPL 文件随包；详见 §3、§6 |
 | **W3C CSS Color Module Level 5** | 公开规范 | 参考色域映射思路（超 sRGB 时降饱和、保持色相/明度） | 否 | 仅思路参考；未复制规范文本或代码 |
 | **Adobe Photoshop（行为参考）** | 商业软件（未使用） | 产品调色行为与 UI 命名习惯对照 | 否 | 仅行为观察，无 Adobe 代码/API/素材；商标声明见 §7 |
@@ -117,6 +121,15 @@
 - 内容规范：三语结构、能力表、功能开关/菜单路径与命令保持一致；编辑器中文字样界面按原名引用并附说明；不新增第三方素材；三语共用同一 `docs/assets/banner.svg` 与徽章。
 - 验证：三语 README 顶部/底部语言互跳链接目标文件存在；GitHub Markdown API 渲染 `README_EN.md` / `README_JP.md` 包含标题、章节与语言切换链接；结构自检通过；敏感扫描 0。
 
+### 3.9 [信息] 参数统计 30 项接入 VRChat 官方 PC 评级（2026-12-22）
+
+- **来源**：VRChat 官方文档《Avatar Performance Ranking System》的 PC Limits 表（https://creators.vrchat.com/avatars/avatar-performance-ranking-system/ ）；本机已安装 SDK 3.10.1 与 3.10.7 的 `StatsLevels/Windows/*_Windows.asset` 阈值资源，以及 `AvatarPerformanceStats.GetPerformanceRatingForCategory` / `GetStatLevelForRating`。官方评级图标配色：Excellent / Good 绿、Medium 黄、Poor / VeryPoor 红。
+- **做法**：`ModelStatsModule` 的「更多参数（VRChat 面板 30 项）」补齐为 30 行（新增粒子碰撞、拖尾渲染器、线渲染器）；SDK 可用时通过反射收集全部类别的官方评级；SDK 较旧缺少 Raycasts / Forwarded Parameters / Face Tracking Operations 时，按官方文档阈值 + 本地值兜底；无 SDK 时使用同一阈值表对本地估值评级；官方无评级的「解压大小」保留原判定并标注「无官方评级」。等级判定顺序：≤Excellent → Excellent，≤Good → Good，≤Medium → Medium，≤Poor → Poor，否则 VeryPoor；布尔指标为 false→Excellent、true→Medium；Bounds Size 按 2.5³ / 4³ / 5×6×5 / 5×6×5 判断。
+- **5 项主要指标卡片**（`BigRow` 与 5 个调用）逻辑、阈值与展示未修改；`git diff` 确认无 `BigRow` 改动。
+- **附带修复**：Raycasts 改为统计 `VRCRaycast` 组件数；Forwarded Parameters 不再把 Expression Parameters 数量当作官方值；`RawField` 在可空字段值为 null 时先返回 null，不再抛出 `TargetException` 导致整段 SDK 统计回退。
+- **核对与验证**：插件兜底评级 vs 官方 SDK `GetPerformanceRatingForCategory` 的逐项边界对照——**235 项（SDK 3.10.1）/ 262 项（SDK 3.10.7）边界值，0 不匹配**；SDK 读取链路在临时工程验证：3.10.1 收集 30 个官方类别、3.10.7 收集 33 个；示例模型 `_statsFromSdk=True`，30 行评级由官方评级/阈值决定。
+- **许可**：官方阈值/名称属于公开事实数据，已在 `THIRD_PARTY_NOTICES.md` 与本节注明来源；未复制 SDK 源码/资源文件，不分发 SDK；项目仍为 MIT，不改变原有许可结论。
+
 ---
 
 ## 4. 源码原创性 / 相似性核查证据
@@ -163,7 +176,7 @@
 
 | 文件 | 行数 | 字节 | SHA-256（前 16 位） |
 |---|---:|---:|---|
-| `ModelStatsModule.cs` | 860 | 39,541 | `ec9c343adc53fcb0` |
+| `ModelStatsModule.cs` | 1,070 | 53,638 | `2aece785a8fc9cc7` |
 | `PhysBoneStatsModule.cs` | 685 | 28,084 | `f2dc936a7b5363c4` |
 | `TextureOptimizerModule.cs` | 2,464 | 107,052 | `dc86a51e41d813dd` |
 | `TextureTunerModule.cs` | 1,317 | 56,713 | `bda7c07a151a8f5f` |
@@ -172,18 +185,19 @@
 | `YuwanovoSettings.cs` | 139 | 4,677 | `9075ecd8036fde92` |
 | `YuwanovoTuner.shader` | 576 | 25,245 | `2b1631ac56841942` |
 | `YuwanovoWindow.cs` | 199 | 7,221 | `b8a194b555964e7b` |
-| **合计** | **6,283** | **269,728** | — |
+| **合计** | **6,493** | **283,825** | — |
 
 ### 6.3 构建 / 运行验证（Unity 2022.3.22f1，Windows x64）
 
 - 在**干净临时 Unity 工程**（仅导入本仓库 `Editor/`，`Editor`-only asmdef）以 `-batchmode -quit` 导入并编译：
   - 进程退出码 0；
   - C#：**0 error**；
-  - `Library/ScriptAssemblies/Yuwanovo.Editor.dll` 生成（约 101.5 KB）；
+  - `Library/ScriptAssemblies/Yuwanovo.Editor.dll` 生成（2026-12-22 增量编译约 109 KB）；
   - `ShaderUtil.ShaderHasError` 对 `Hidden/Yuwanovo/TextureTuner` 返回 **False**；`GetShaderMessages` 数量 **0**；
   - 反射加载类型：`YuwanovoWindow`、`TextureTunerModule`、`TextureOptimizerModule`、`ModelStatsModule`、`PhysBoneStatsModule` 全部 **True**。
 - **README 横幅**：无头浏览器渲染 `docs/assets/banner.svg`（1260×400 画面截图）自检通过：标题/副标题/胶囊标签/右侧卡片插画无重叠或溢出；SVG 无外部图片/字体/外链。
 - **多语言 README**：三语顶部/底部互跳链接目标文件存在；`README_EN.md` / `README_JP.md` 经 GitHub Markdown API 渲染包含标题、章节与语言切换链接。
+- **参数统计评级（2026-12-22 增补）**：在临时 Unity 2022.3.22f1 工程中分别验证 SDK 3.10.1、SDK 3.10.7 以及无 SDK 干净工程；C# 编译 **0 error**。评级边界对照 235（3.10.1）/ 262（3.10.7）项，**0 不匹配**；SDK 读取链路测试 `_statsFromSdk=True`，官方评级类别收集数 30（3.10.1）/ 33（3.10.7）。临时工程不进入仓库。
 - 说明：作者本机主要 Unity 工程当前存在其它实验脚本的既有编译错误，Unity 不会刷新编译；因此本次验证使用干净临时工程，且仅验证本仓库 `Editor/` 源码（与主工程中 9 个源文件哈希一致）。该临时工程不进入仓库。
 - 调色算法回归：本次只修改了函数名、等价表达式与注释，数值等价验证通过；此前已与 Photoshop 逐项对照的行为（明度、色阶、色彩平衡、可选颜色、相对色转换、灰度、不透明度）保持不变。
 - **未执行**：GitHub `tag` / `Release`、unitypackage / zip 重新打包与 `SHA256SUMS.txt`（按规范等待仓库主人确认后执行）。仓库中已有的旧版 `.unitypackage` 不随仓库提交。
@@ -209,6 +223,7 @@
 4. **VRChat SDK / Unity 许可**：使用者在自己的工程中安装 SDK/Unity 并遵守其许可；本项目不分发 SDK/Unity 文件。
 5. **算法细节的版权边界**：数学公式/算法思想不受版权保护；本项目未复制第三方表达。若收到权利人异议，应在仓库主人确认下进一步改写/移除对应参考并更新声明。
 6. **文档/截图**：README 不含项目截图或真实模型/贴图（仅外部状态徽章链接）；若未来补充截图，须逐张权利核验并在仓库记录。
+7. **VRChat 官方评级阈值更新**：评级阈值随 VRChat 官方文档 / SDK 版本演进（本次已核对 3.10.1 与 3.10.7 的 Windows 资源，共有字段一致）；若官方更新，应同步阈值表、`THIRD_PARTY_NOTICES.md` 与本节记录。
 
 ---
 

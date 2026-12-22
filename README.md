@@ -38,7 +38,7 @@
 | 不知道模型为什么显存高、哪张图最占地方 | 贴图列表按显存/未压缩占比排好；一键压缩未压缩贴图（DXT1/DXT5 + Crunch），**改前自动备份、可还原** |
 | 想改颜色又被 PS ↔ Unity 来回折磨 | 在 Unity 里调色、**场景实时预览**，调好一键烘焙成新贴图并替换引用；**原贴图不改** |
 | 调出来的颜色和 PS 不一样、一拖就过曝/出色块 | 明度/色阶/色彩平衡/可选颜色按 PS 的**行为**逐项对齐；高级模式每个参数可选算法 |
-| 不知道超没超 VRChat 性能限制 | 参数统计对齐 Avatar Performance 面板 30 项，**超阈值标红**；动画器/PhysBone/网格/材质一屏看 |
+| 不知道超没超 VRChat 性能限制、或某项该是什么等级 | 参数统计对齐 Avatar Performance 面板 30 项，**逐项给出官方 PC 评级**（Excellent / Good / Medium / Poor / VeryPoor，绿/黄/红）；动画器/PhysBone/网格/材质一屏看 |
 | 头发/衣服的 PhysBone 到底影响了多少根骨头 | 按部件分组 + 排序 + 完整骨骼树；场景视图画出骨骼链、影响半径、碰撞体框，点一下定位 |
 | 不想为了某个小功能装一堆插件、拉一堆依赖 | **一个 Editor 窗口、四个页签、零第三方运行时依赖**，源码全在 `Editor/` 下，MIT 开箱可读可改 |
 
@@ -82,9 +82,9 @@
 | 能力 | 你能得到什么 |
 |---|---|
 | **5 张大卡** | 动骨数量（PhysBone 组件）、显存占用、模型总纹理大小、参数占用（bits）、上传文件大小（估算）—— 每张卡带进度条、当前值/阈值和口径说明 |
-| **30 项详细参数** | 「更多参数（VRChat 面板 30 项）」折叠：网格、材质槽、PhysBone 变换、碰撞检测、触发器、约束、动画器、骨骼、灯光、粒子、布料、刚体、音源、射线等 |
-| **超限提示** | 当前值/阈值格式，超过 VRChat 面板阈值**标红**；超限了多少一眼看出 |
-| **官方统计优先** | 检测到工程里有 VRChat SDK（`VRCSDKBase`）时，通过反射调用官方 `AvatarPerformance` 统计覆盖本地估算；没有 SDK 时用本地估算并明确提示「仅供参考」|
+| **30 项详细参数** | 「更多参数（VRChat 面板 30 项）」折叠：网格、材质槽、PhysBone 变换/碰撞体/碰撞检测、触发器、约束/约束链、动画器、骨骼、灯光、粒子系统/粒子总数/网格粒子三角面/粒子尾迹/粒子碰撞、拖尾渲染器、线渲染器、布料/布料顶点、碰撞体、刚体、音源、射线检测、Forwarded Parameters、Face Tracking Operations |
+| **逐项官方评级** | 30 项明细全部显示评级结果：有官方等级的按 VRChat 官方 PC 评级（Excellent / Good / Medium / Poor / VeryPoor），颜色与官方图标一致（绿 / 黄 / 红）；SDK 可用时直接读取官方 `GetPerformanceRatingForCategory`，无 SDK 时按官方阈值对本地估值评级；官方无等级项保留原判定并标注「无官方评级」 |
+| **官方统计优先** | 检测到工程里有 VRChat SDK（`VRCSDKBase`）时，通过反射读取官方 `AvatarPerformance` 统计与逐项评级，覆盖本地估算；没有 SDK 时用本地估算并明确提示「仅供参考」 |
 
 ### 🦴 PhysBone 统计
 
@@ -164,10 +164,11 @@ yuwanovo → 模型工具
   - **灰度 / 不透明度**：对称范围（-100 ~ +100，0 为中性）；
   - **曲线**：1024 点 16 位 LUT，避免拉陡时出现量化色块。
 - **贴图优化**：`R8`/`A8`/`R16` 单通道格式不再被误判为可压缩；单通道贴图与未压缩贴图的统计口径区分；压缩→还原闭环经实际工程验证。
+- **参数评级对照（2026-12-22）**：30 项明细的官方 PC 阈值与 SDK 3.10.1 / 3.10.7 的 StatsLevels 资源及 `GetPerformanceRatingForCategory` 逐项比对；阈值边界共检查 235 项（3.10.1）/ 262 项（3.10.7），官方与插件输出 **0 误差**；5 项主要指标卡片（BigRow）逻辑与阈值未改动。
 - **已知限制（诚实版）**：
   - 调色为 PS **行为对齐**，非 Adobe 官方实现；不同 PS 版本/色彩配置文件下可能有细微差异；
   - 已测 Built-in + Linear；**URP / HDRP 未验证**；Windows 之外的平台未验证；
-  - 参数统计为编辑器内读数，可能与上传后 VRChat 面板略有差异——**最终以上传后的面板为准**；
+  - 参数统计为编辑器内读数，可能与上传后 VRChat 面板略有差异——**最终以上传后的面板为准**；30 项评级按 VRChat 官方 **PC（Windows）** 阈值，不覆盖 Quest/移动端；SDK 较旧缺少 Raycasts / Forwarded Parameters / Face Tracking Operations 字段时按官方阈值 + 本地值兜底；未装 SDK 时评级仅按官方阈值套用本地估算；
   - 调色作用于整张颜色贴图；本版本不支持局部蒙版/调整图层叠加；
   - 贴图优化只改导入设置（分辨率/压缩/Crunch），不解码/修改贴图内容，也不处理模型网格；
   - 本仓库没有自动化 Unity 测试套件；验证方式为编译 + 手动/探针回归（已在 `CHANGELOG.md` 记录）；
@@ -178,11 +179,12 @@ yuwanovo → 模型工具
 ## 🏗️ 技术一览
 
 - **Editor-only C#**（Unity 2022.3 LTS / C# 9 / .NET Standard 2.1、IMGUI）；命名空间 `Yuwanovo`；程序集 `Yuwanovo.Editor`（仅 Editor 平台）。
-- **`Editor/` 9 个源文件 ~6.3k 行**：7 个 C#（窗口、贴图优化、贴图调色、参数统计、PhysBone 统计、会话、设置）+ 1 个 asmdef + 1 个 shader，含 `.meta`。
+- **`Editor/` 9 个源文件 ~6.5k 行**：7 个 C#（窗口、贴图优化、贴图调色、参数统计、PhysBone 统计、会话、设置）+ 1 个 asmdef + 1 个 shader，含 `.meta`。
 - **贴图调色渲染**：`Hidden/Yuwanovo/TextureTuner` shader（sRGB 空间 HSL 运算；色域映射：超 sRGB 时降饱和而非逐通道裁切；明度/灰度/不透明度/色阶/色彩平衡/可选颜色/着色/相对色转换都在 shader 内完成）；预览与烘焙共用同一 shader；烘焙使用 sRGB RenderTexture 保证 PNG 颜色正确。
 - **实时预览**：原图 → 临时 RT（按参数 Blit）→ 临时写入材质槽；贴图列表 + 左侧方形预览 + 场景模型同步；关闭预览/崩溃后自动恢复。
 - **贴图优化**：通过 `TextureImporter` 修改 `maxTextureSize` / `textureCompression` / `crunchedCompression` / `compressionQuality` 并 `SaveAndReimport()`；`.meta` 备份 + `manifest.json` 支持还原。
 - **VRChat SDK 交互**：全部通过**反射**（不产生编译期依赖）：存在 SDK 时读取 `VRC.SDKBase.Validation.Performance.AvatarPerformance/AvatarPerformanceStats`；PhysBone 组件按类型名识别（`VRCPhysBone` / `VRCPhysBoneCollider` 等）。无 SDK 时可正常使用本地统计。
+- **参数评级**：SDK 可用时调用官方 `AvatarPerformanceStats.GetPerformanceRatingForCategory`（PC/Windows 阈值）；SDK 版本较旧缺少的类别与无 SDK 场景使用与官方文档 / SDK StatsLevels 资源一致的阈值表兜底；官方无评级的「解压大小」保留原显示并标注「无官方评级」。
 - **数据位置**：设置 → `<Project>/UserSettings/Yuwanovo.TextureOptimizer.json`；优化备份 → `Library/Yuwanovo/Backups/`；调色输出 → 原贴图旁（默认）或 `Assets/Yuwanovo_Tuned/`，可选备份 `Assets/Yuwanovo_Backup/`。
 - **无第三方运行时依赖**：仅 Unity Editor API + .NET Standard `System.*`；不打包 DLL、不调用外部程序、不联网。
 
@@ -225,7 +227,7 @@ yuwanovo → 模型工具
 
 ## English (short)
 
-**Yuwanovo Toolkit** is an MIT-licensed, Editor-only Unity plugin for VRChat avatar editing. One window bundles four tools: **texture optimizer** (VRAM accounting, one-click DXT + Crunch compression with automatic `.meta` backup/restore), **texture color tuner** (live scene preview, Photoshop-style hue/saturation/lightness/contrast, curves, colorize, relative-color conversion, levels, color balance, selective color; bakes to a new PNG and repoints materials without touching the original), **performance stats** (VRChat Avatar Performance panel: 30 metrics, over-limit highlighting, optional VRChat SDK reflection with local fallback) and **PhysBone stats** (parts → bones → full bone tree, sorting, Scene-view bone/radius/collider visualization). Verified on Unity 2022.3.22f1 / Windows x64 / Built-in / Linear; zero third-party runtime dependencies; no GPL/AGPL code. Not affiliated with or endorsed by Adobe, VRChat or Unity. See [AGENTS.md](AGENTS.md), [LICENSE_AUDIT.md](LICENSE_AUDIT.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for repository rules and notices.
+**Yuwanovo Toolkit** is an MIT-licensed, Editor-only Unity plugin for VRChat avatar editing. One window bundles four tools: **texture optimizer** (VRAM accounting, one-click DXT + Crunch compression with automatic `.meta` backup/restore), **texture color tuner** (live scene preview, Photoshop-style hue/saturation/lightness/contrast, curves, colorize, relative-color conversion, levels, color balance, selective color; bakes to a new PNG and repoints materials without touching the original), **performance stats** (VRChat Avatar Performance panel: 30 metrics with per-metric official PC ratings, optional VRChat SDK reflection with local fallback) and **PhysBone stats** (parts → bones → full bone tree, sorting, Scene-view bone/radius/collider visualization). Verified on Unity 2022.3.22f1 / Windows x64 / Built-in / Linear; zero third-party runtime dependencies; no GPL/AGPL code. Not affiliated with or endorsed by Adobe, VRChat or Unity. See [AGENTS.md](AGENTS.md), [LICENSE_AUDIT.md](LICENSE_AUDIT.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for repository rules and notices.
 
 Full English README: [README_EN.md](README_EN.md) · 日本語版: [README_JP.md](README_JP.md)
 

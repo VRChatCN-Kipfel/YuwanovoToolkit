@@ -40,7 +40,7 @@ While editing a VRChat avatar, you may bounce between several windows in a singl
 | Not sure why VRAM is high or which texture takes the most space | Textures are listed and ranked by VRAM / uncompressed share; one-click compression of uncompressed textures (DXT1/DXT5 + Crunch), **with automatic backup before changes and one-click restore** |
 | Tired of the PS ↔ Unity loop when changing colors | Tune colors inside Unity with **live scene preview**, then bake to a new PNG and repoint material references in one click; **the original texture is untouched** |
 | Colors don't match Photoshop, or a tiny drag overshoots into clipping / color blocking | Lightness, Levels, Color Balance and Selective Color align with Photoshop **behavior**; in advanced mode each parameter has selectable algorithms |
-| Not sure whether you exceed VRChat performance limits | Performance stats follow 30 Avatar Performance panel metrics with **over-limit rows in red**; animators / PhysBones / meshes / materials at a glance |
+| Not sure whether you exceed VRChat performance limits — or what rank each metric should be | Performance stats follow 30 Avatar Performance panel metrics with **per-metric official PC ranks** (Excellent / Good / Medium / Poor / VeryPoor; green / yellow / red); animators / PhysBones / meshes / materials at a glance |
 | How many bones do hair / clothing PhysBones affect? | Grouped by part + sorting + full bone tree; the Scene view draws bone chains, influence radius and collider boxes; click to locate |
 | Don't want to install a pile of plugins and dependencies for a small feature | **One Editor window, four tabs, zero third-party runtime dependencies**; all source is under `Editor/`, MIT, readable and modifiable |
 
@@ -84,9 +84,9 @@ While editing a VRChat avatar, you may bounce between several windows in a singl
 | Capability | What you get |
 |---|---|
 | **5 big cards** | PhysBone component count, VRAM usage, total texture size, parameter usage (bits), estimated upload size — each with a progress bar, current/limit values and a metric note |
-| **30 detailed metrics** | The **More parameters (VRChat panel 30 items)** foldout: meshes, material slots, PhysBone transforms, collision checks, triggers, constraints, animators, bones, lights, particles, cloth, rigidbodies, audio sources, raycasts and more |
-| **Over-limit alerts** | Current/limit format; values above VRChat panel thresholds are **highlighted in red** — how far over, at a glance |
-| **Official stats first** | If the project includes the VRChat SDK (`VRCSDKBase`), the official `AvatarPerformance` statistics are read via reflection to replace local estimates; without the SDK, local estimates are used and clearly marked **for reference** |
+| **30 detailed metrics** | The **More parameters (VRChat panel 30 items)** foldout: meshes, material slots, PhysBone transforms/colliders/collision checks, contacts, constraints/constraint depth, animators, bones, lights, particle systems/particle total/mesh particle polys/particle trails/particle collision, trail renderers, line renderers, cloth/cloth vertices, physics colliders, rigidbodies, audio sources, raycasts, Forwarded Parameters, Face Tracking Operations |
+| **Per-metric official ranks** | All 30 rows show a rating: metrics with an official level use the VRChat official PC rank (Excellent / Good / Medium / Poor / VeryPoor) with colors matching the official icons (green / yellow / red). With the SDK installed, the official `GetPerformanceRatingForCategory` is read directly; without the SDK, official thresholds are applied to local estimates. Metrics without an official level keep the previous logic and are labeled "No official rating" |
+| **Official stats first** | If the project includes the VRChat SDK (`VRCSDKBase`), the official `AvatarPerformance` statistics and per-metric ratings are read via reflection to replace local estimates; without the SDK, local estimates are used and clearly marked **for reference** |
 
 ### 🦴 PhysBone Stats
 
@@ -164,10 +164,11 @@ The worst fear with an avatar tool is "one click and my assets are gone". This t
   - **Grayscale / Opacity**: symmetric range (-100 ~ +100, 0 neutral);
   - **Tone curve**: 1024-point 16-bit LUT to avoid quantization bands on steep curves.
 - **Texture optimizer**: `R8` / `A8` / `R16` single-channel formats are not misclassified as compressible; single-channel vs. uncompressed statistics are separated; the compress → restore loop has been verified in a real project.
+- **Performance rating parity (2026-12-22)**: the 30-metric official PC thresholds were compared item by item with VRChat SDK 3.10.1 / 3.10.7 StatsLevels resources and `GetPerformanceRatingForCategory`; 235 (3.10.1) / 262 (3.10.7) threshold-boundary checks, **0 mismatches**; the 5 main metric cards (`BigRow`) and their thresholds were not modified.
 - **Known limitations (honest edition)**:
   - Color tuning is **behavioral parity** with Photoshop, not an Adobe implementation; small differences may appear across Photoshop versions / color profiles;
   - Tested on Built-in + Linear; **URP / HDRP unverified**; platforms other than Windows unverified;
-  - Performance stats are in-editor readings and may differ slightly from the post-upload VRChat panel — **the uploaded panel is authoritative**;
+  - Performance stats are in-editor readings and may differ slightly from the post-upload VRChat panel — **the uploaded panel is authoritative**; the 30 ratings use VRChat official **PC (Windows)** thresholds and do not cover Quest/mobile; with an older SDK lacking Raycasts / Forwarded Parameters / Face Tracking Operations fields, official thresholds are applied to local values; without the SDK, ratings apply official thresholds to local estimates;
   - Color tuning acts on the whole color texture; local masks / adjustment layer stacking are not supported in this version;
   - Texture optimization only changes import settings (resolution/compression/Crunch); it does not decode/edit texture content or touch mesh geometry;
   - This repository has no automated Unity test suite; verification is compile + manual/probe regression (recorded in `CHANGELOG.md`);
@@ -178,11 +179,12 @@ The worst fear with an avatar tool is "one click and my assets are gone". This t
 ## 🏗️ Technical overview
 
 - **Editor-only C#** (Unity 2022.3 LTS / C# 9 / .NET Standard 2.1, IMGUI); namespace `Yuwanovo`; assembly `Yuwanovo.Editor` (Editor platform only).
-- **`Editor/`: 9 source files, ~6.3k lines** — 7 C# files (window, texture optimizer, texture color tuner, performance stats, PhysBone stats, session, settings) + 1 asmdef + 1 shader, with `.meta`.
+- **`Editor/`: 9 source files, ~6.5k lines** — 7 C# files (window, texture optimizer, texture color tuner, performance stats, PhysBone stats, session, settings) + 1 asmdef + 1 shader, with `.meta`.
 - **Color tuning rendering**: `Hidden/Yuwanovo/TextureTuner` shader (HSL math in sRGB; gamut mapping reduces saturation instead of clipping channels; lightness, grayscale, opacity, levels, color balance, selective color, colorize and relative color conversion all live in the shader); preview and bake share the same shader; baking uses an sRGB RenderTexture so PNG colors are correct.
 - **Live preview**: original texture → temporary RT (Blit with parameters) → temporarily written into material slots; texture list + left square preview + scene model update together; restored automatically on stop/crash.
 - **Texture optimizer**: edits `maxTextureSize` / `textureCompression` / `crunchedCompression` / `compressionQuality` through `TextureImporter` and calls `SaveAndReimport()`; `.meta` backup + `manifest.json` enable restore.
 - **VRChat SDK interaction**: entirely via **reflection** (no compile-time dependency): when the SDK exists, reads `VRC.SDKBase.Validation.Performance.AvatarPerformance/AvatarPerformanceStats`; PhysBone components are recognized by type name (`VRCPhysBone` / `VRCPhysBoneCollider` etc.). Local stats work fine without the SDK.
+- **Performance ratings**: when the SDK is available, the official `AvatarPerformanceStats.GetPerformanceRatingForCategory` is used (PC/Windows thresholds); for categories missing in older SDK versions, and when no SDK is installed, a threshold table matching the official docs / SDK StatsLevels resources is used; the "Uncompressed size" estimate (解压大小) has no official rank and keeps its previous display labeled "No official rating".
 - **Data locations**: settings → `<Project>/UserSettings/Yuwanovo.TextureOptimizer.json`; optimizer backups → `Library/Yuwanovo/Backups/`; tuning output → beside the original texture (default) or `Assets/Yuwanovo_Tuned/`, optional backup in `Assets/Yuwanovo_Backup/`.
 - **Zero third-party runtime dependencies**: only Unity Editor API + .NET Standard `System.*`; no bundled DLLs, no external processes, no network.
 
