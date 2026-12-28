@@ -167,7 +167,8 @@ foreach ($f in $reqEditor) {
   - `YuwanovoSession`：跨模块共享当前模型；`YuwanovoSettings`：本机 JSON 设置，不写注册表/不联网。
   - `TextureOptimizerModule`：按材质槽去重、显存核算（导入格式+mip）、`TextureImporter` 写法；
     备份/还原链路（`Library/Yuwanovo/Backups` + `manifest.json`）不得破坏。
-    隔离查看只调用 `SceneVisibilityManager.Isolate` / `ExitIsolation` 改变 Scene 视图可见性，不得改场景对象/材质/贴图数据；
+    隔离查看只调用 `SceneVisibilityManager.Isolate` / `ExitIsolation` 改变 Scene 视图可见性，并可临时启用原本 `activeSelf=false` 的目标路径对象；
+    不得改父子层级/Layer/组件/材质/贴图/导入设置，不得持久改 active 状态；退出隔离必须还原临时启用状态；
     隔离范围必须是贴图对象所在的最上级分组（模型根下一级；扫全场景为场景根下一级；目标直接挂在根下时取自身），
     不能只隔离使用贴图的 Renderer 对象，也不能一律隔离整个模型根；
     隔离后选中/框住该分组，原「定位层级」仍只定位使用贴图的部件。

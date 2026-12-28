@@ -146,6 +146,8 @@ namespace Yuwanovo
         // _isolateTargets 存的是实际隔离的最上级分组（模型根/场景根下一级目录），不是根对象，也不是贴图的 Renderer 对象
         private static bool _isolateActive;
         private static readonly List<GameObject> _isolateTargets = new List<GameObject>();
+        // 隔离期间临时启用的对象（原本 activeSelf=false）；退出隔离时全部还原
+        private static readonly List<GameObject> _isolateActivated = new List<GameObject>();
 
         // 行内列坐标（每帧从第一行实测，供表头对齐用）
         private static float _colBoxX = -1f;
@@ -322,17 +324,52 @@ namespace Yuwanovo
             return true;
         }
 
-        /// <summary>退出插件开启的 Scene 视图隔离，恢复 Unity 原先的可见性。</summary>
+        /// <summary>隔离期间临时启用目标路径上原本关闭的对象（含父级），否则 inactive 对象无法显示。</summary>
+        private static void EnableIsolationTargets(List<GameObject> targets)
+        {
+            for (int i = 0; i < targets.Count; i++)
+            {
+                GameObject go = targets[i];
+                if (go == null) continue;
+                Transform t = go.transform;
+                while (t != null)
+                {
+                    GameObject current = t.gameObject;
+                    if (!current.activeSelf && !_isolateActivated.Contains(current))
+                    {
+                        _isolateActivated.Add(current);
+                        current.SetActive(true);
+                    }
+                    t = t.parent;
+                }
+            }
+        }
+
+        /// <summary>恢复隔离期间临时启用的对象（原本都是关闭的）。</summary>
+        private static void RestoreIsolationActivation()
+        {
+            for (int i = 0; i < _isolateActivated.Count; i++)
+            {
+                GameObject go = _isolateActivated[i];
+                if (go != null) go.SetActive(false);
+            }
+            _isolateActivated.Clear();
+        }
+
+        /// <summary>退出插件开启的 Scene 视图隔离，恢复 Unity 原先的可见性与临时启用状态。</summary>
         internal static void ExitSceneIsolation()
         {
-            if (!_isolateActive) return;
+            bool hadIsolation = _isolateActive;
+            bool hadActivation = _isolateActivated.Count > 0;
+            if (!hadIsolation && !hadActivation) return;
 
             SceneVisibilityManager svm = SceneVisibilityManager.instance;
-            if (svm != null && svm.IsCurrentStageIsolated() && IsIsolationMine())
+            if (hadIsolation && svm != null && svm.IsCurrentStageIsolated() && IsIsolationMine())
             {
                 svm.ExitIsolation();
             }
 
+            RestoreIsolationActivation();
             _isolateActive = false;
             _isolateTargets.Clear();
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
@@ -383,11 +420,16 @@ namespace Yuwanovo
             SceneVisibilityManager svm = SceneVisibilityManager.instance;
             if (svm == null) return;
 
-            // 如果 Scene 视图已在其它隔离里（手动 Shift+H 或另一张图），先退出；
-            // 这样本次隔离的「退出」能回到正常可见性。
+            // 切换范围前先退出旧隔离、还原上一组的临时启用状态；
+            // 如果 Scene 视图在别的隔离里（手动 Shift+H 或另一张图），也先退出。
+            if (_isolateActive) ExitSceneIsolation();
             if (svm.IsCurrentStageIsolated()) svm.ExitIsolation();
+            if (_isolateActivated.Count > 0) RestoreIsolationActivation();
             _isolateActive = false;
             _isolateTargets.Clear();
+
+            // 目标分组/对象可能本身处于关闭状态；隔离期间临时启用，退出时还原
+            EnableIsolationTargets(valid);
 
             svm.Isolate(scope.ToArray(), true);
             _isolateActive = true;
@@ -1591,7 +1633,7 @@ namespace Yuwanovo
                             isolated ? "退出隔离" : "隔离查看",
                             isolated
                                 ? "退出隔离，恢复 Scene 视图原来的可见性"
-                                : "在 Scene 视图里临时只显示这张贴图所在的最上级分组（模型根下一级，如衣服目录），选中框住并打开检查器（不改场景/材质/贴图数据）");
+                                : "在 Scene 视图里临时只显示这张贴图所在的最上级分组（模型根下一级，如衣服目录），选中框住并打开检查器；原本关闭的分组会临时启用并在退出时还原");
                         if (GUILayout.Button(isoLabel, EditorStyles.miniButton, GUILayout.Width(72f), GUILayout.Height(22f)))
                         {
                             ToggleSceneIsolation(isoTargets);
