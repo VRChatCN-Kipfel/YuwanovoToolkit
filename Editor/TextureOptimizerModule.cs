@@ -142,7 +142,8 @@ namespace Yuwanovo
         private static readonly List<ObjGroup> _groups = new List<ObjGroup>();
         private static readonly HashSet<int> _openGroups = new HashSet<int>();
 
-        // 隔离查看状态：只改 Scene 视图可见性，不改场景对象 / 材质 / 贴图数据
+        // 隔离查看状态：只改 Scene 视图可见性，不改场景对象 / 材质 / 贴图数据；
+        // _isolateTargets 存的是实际隔离的最上级对象（模型根 / 场景根），不是贴图的 Renderer 对象
         private static bool _isolateActive;
         private static readonly List<GameObject> _isolateTargets = new List<GameObject>();
 
@@ -235,6 +236,37 @@ namespace Yuwanovo
             if (sv != null) sv.FrameSelected();
         }
 
+        /// <summary>贴图所在的最上级对象：单模型取载入根，扫全场景取包含该对象的最上级场景根。</summary>
+        private static List<GameObject> GetIsolationScope(List<GameObject> targets)
+        {
+            var roots = new List<GameObject>();
+            if (targets == null || targets.Count == 0) return roots;
+
+            if (_root != null)
+            {
+                roots.Add(_root);
+                return roots;
+            }
+
+            var seen = new HashSet<int>();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                GameObject go = targets[i];
+                if (go == null) continue;
+                Transform t = go.transform;
+                while (t.parent != null) t = t.parent;
+                if (seen.Add(t.gameObject.GetInstanceID())) roots.Add(t.gameObject);
+            }
+            if (roots.Count == 0)
+            {
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    if (targets[i] != null) roots.Add(targets[i]);
+                }
+            }
+            return roots;
+        }
+
         /// <summary>当前 Scene 视图的隔离是否仍由本插件开启（用于避免误退出别的隔离）。</summary>
         private static bool IsIsolationMine()
         {
@@ -254,16 +286,16 @@ namespace Yuwanovo
             return !hadLive;
         }
 
-        /// <summary>这一行对应的对象是否正在被插件隔离。</summary>
-        private static bool IsIsolationActiveFor(List<GameObject> targets)
+        /// <summary>给定对象集合是否正在被插件隔离（传入的是最上级对象）。</summary>
+        private static bool IsIsolationActiveFor(List<GameObject> roots)
         {
-            if (!_isolateActive || targets == null || targets.Count == 0) return false;
+            if (!_isolateActive || roots == null || roots.Count == 0) return false;
             if (!IsIsolationMine()) return false;
-            if (targets.Count != _isolateTargets.Count) return false;
+            if (roots.Count != _isolateTargets.Count) return false;
 
-            for (int i = 0; i < targets.Count; i++)
+            for (int i = 0; i < roots.Count; i++)
             {
-                GameObject target = targets[i];
+                GameObject target = roots[i];
                 if (target == null) return false;
                 bool found = false;
                 for (int j = 0; j < _isolateTargets.Count; j++)
@@ -292,7 +324,7 @@ namespace Yuwanovo
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
         }
 
-        /// <summary>在 Scene 视图里临时只显示给定对象（含子物体）并框选；再点同一组对象时退出隔离。</summary>
+        /// <summary>隔离当前贴图所在的最上级对象（含子物体）并框选；当前已隔离同一范围时退出。</summary>
         private static void ToggleSceneIsolation(List<GameObject> targets)
         {
             if (targets == null) return;
@@ -304,7 +336,10 @@ namespace Yuwanovo
             }
             if (valid.Count == 0) return;
 
-            if (IsIsolationActiveFor(valid))
+            List<GameObject> scope = GetIsolationScope(valid);
+            if (scope.Count == 0) return;
+
+            if (IsIsolationActiveFor(scope))
             {
                 ExitSceneIsolation();
                 return;
@@ -319,11 +354,11 @@ namespace Yuwanovo
             _isolateActive = false;
             _isolateTargets.Clear();
 
-            svm.Isolate(valid.ToArray(), true);
+            svm.Isolate(scope.ToArray(), true);
             _isolateActive = true;
-            for (int i = 0; i < valid.Count; i++) _isolateTargets.Add(valid[i]);
+            for (int i = 0; i < scope.Count; i++) _isolateTargets.Add(scope[i]);
 
-            FocusObjects(valid);
+            FocusObjects(scope);
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
         }
 
@@ -1512,14 +1547,15 @@ namespace Yuwanovo
                     }
 
                     List<GameObject> isoTargets = s.Targets();
-                    using (new EditorGUI.DisabledScope(isoTargets.Count == 0))
+                    List<GameObject> isoScope = GetIsolationScope(isoTargets);
+                    using (new EditorGUI.DisabledScope(isoScope.Count == 0))
                     {
-                        bool isolated = IsIsolationActiveFor(isoTargets);
+                        bool isolated = IsIsolationActiveFor(isoScope);
                         GUIContent isoLabel = new GUIContent(
                             isolated ? "退出隔离" : "隔离查看",
                             isolated
                                 ? "退出隔离，恢复 Scene 视图原来的可见性"
-                                : "在 Scene 视图里临时只显示使用这张贴图的场景对象，并选中框住（不改场景/材质/贴图数据）");
+                                : "在 Scene 视图里临时只显示这张贴图所在模型的最上级对象，并选中框住（不改场景/材质/贴图数据）");
                         if (GUILayout.Button(isoLabel, EditorStyles.miniButton, GUILayout.Width(72f), GUILayout.Height(22f)))
                         {
                             ToggleSceneIsolation(isoTargets);

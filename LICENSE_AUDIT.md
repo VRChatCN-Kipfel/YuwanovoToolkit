@@ -3,7 +3,7 @@
 - **项目**：YuwanovoToolkit — https://github.com/VRChatCN-Kipfel/YuwanovoToolkit
 - **版本**：v1.0.0（首次开源版本）
 - **审核日期**：2026-12-20（2026-12-22 增补参数统计官方评级复核；2026-12-28 增补隔离查看）
-- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,622 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
+- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,658 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
 - **审核执行**：自动化代理（受仓库主人 TsumireNyaOfficial 委托）；审核结论由仓库主人复核
 - **声明**：本报告为工程合规自查记录，不构成法律意见；如需商业分发请按自身情况获得法律意见。
 
@@ -133,11 +133,12 @@
 ### 3.10 [信息] 贴图优化新增「隔离查看」（2026-12-28）
 
 - **目的**：压缩贴图时直接在 Scene 视图查看使用该贴图的对象，不必反复定位/重开层级。
-- **实现**：`TextureOptimizerModule.DrawOptimizeRow` 的「定位贴图 / 定位层级」旁新增第三个按钮；点击时调用 Unity Editor 内置的 `SceneVisibilityManager.instance.Isolate(targets, true)`，隔离使用该贴图的对象（含子物体），再复用原有 `FocusObjects` 选中并框选；再次点击调用 `ExitIsolation()` 恢复。离开优化模式、切换/扫描模型、关窗、程序集重载时通过 `ExitSceneIsolation()` 自动退出。
+- **实现**：`TextureOptimizerModule.DrawOptimizeRow` 的「定位贴图 / 定位层级」旁新增第三个按钮；点击时调用 Unity Editor 内置的 `SceneVisibilityManager.instance.Isolate(targets, true)`，隔离这张贴图所在模型的最上级对象（单模型为载入根；扫全场景时为包含该对象的场景根），再复用原有 `FocusObjects` 选中并框住这个最上级对象；再次点击调用 `ExitIsolation()` 恢复。离开优化模式、切换/扫描模型、关窗、程序集重载时通过 `ExitSceneIsolation()` 自动退出。
+- **范围修正（2026-12-28）**：初版隔离的是使用这张贴图的 Renderer 对象，贴图仅用于配饰时会只显示配饰；现由 `GetIsolationScope` 取最上级模型根/场景根，隔离与框选都使用该范围；按钮状态也按隔离范围判断。原「定位层级」仍只定位使用贴图的部件。
 - **数据安全**：只改变 Scene 视图的可见性状态，不移动/复制场景对象，不修改父子层级、Layer、Renderer、材质、贴图或导入设置；不新建窗口、不克隆模型。退出使用 Unity 的 `ExitIsolation()`，恢复隔离前的可见性状态。压缩/应用后对同一模型的 `Rescan` 保留隔离（不退出），以便立即查看压缩结果。
-- **兼容与边界**：原「定位贴图」（`PingObject`）和「定位层级」（`FocusObjects`）逻辑未改。若点击时 Scene 视图已有其它隔离（如手动 Shift+H），会先退出旧隔离再隔离当前对象；「隔离查看」只作用于 Scene 视图，不影响 Game 视图。
+- **兼容与边界**：原「定位贴图」（`PingObject`）和「定位层级」（`FocusObjects`）逻辑未改；后者仍选中并框住使用该贴图的部件。若点击时 Scene 视图已有其它隔离（如手动 Shift+H），会先退出旧隔离再隔离当前范围；「隔离查看」只作用于 Scene 视图，不影响 Game 视图。
 - **许可**：只调用 Unity Editor 自带 API，不引入第三方库、素材或 SDK 文件，许可结论不变。
-- **验证**：临时 Unity 2022.3.22f1 工程编译 0 error；无头 Dev 探针直接调用 `ToggleSceneIsolation` / `ExitSceneIsolation` / `Rescan` / `Load` / `LoadScene` / `ResetState`，回读 `SceneVisibilityManager` 与目标对象可见性：隔离、同组再点退出、切换不同贴图目标、`ExitIsolation` 恢复、`ResetState` 清理、`Rescan` 保留隔离、扫描全场景/切换模型退出等 **34 项断言全部通过**。**未做**：真实鼠标点击与按钮截图（本轮为无头验证），以及真实玩家模型上的长时间交互测试。
+- **验证**：临时 Unity 2022.3.22f1 工程编译 0 error；无头 Dev 探针直接调用 `ToggleSceneIsolation` / `ExitSceneIsolation` / `GetIsolationScope` / `Rescan` / `Load` / `LoadScene` / `ResetState`，回读 `SceneVisibilityManager`、`_isolateTargets`、Selection 与目标对象可见性：基础 26 项 + 重扫/切换模型 8 项 + 最上级范围 14 项，**共 48 项断言全部通过**；其中范围探针验证贴图只被子物体（配饰）使用时，隔离和选中/框住的都是最上级模型根，兄弟子物体可见、其它根隐藏；扫全场景时取包含该对象的场景根。**未做**：真实鼠标点击与按钮截图（本轮为无头验证），以及真实玩家模型上的长时间交互测试。
 
 ---
 
@@ -187,14 +188,14 @@
 |---|---:|---:|---|
 | `ModelStatsModule.cs` | 1,070 | 53,638 | `2aece785a8fc9cc7` |
 | `PhysBoneStatsModule.cs` | 685 | 28,084 | `f2dc936a7b5363c4` |
-| `TextureOptimizerModule.cs` | 2,586 | 110,005 | `90d711c8c4ee51d1` |
+| `TextureOptimizerModule.cs` | 2,622 | 111,467 | `d48de129231439a9` |
 | `TextureTunerModule.cs` | 1,317 | 56,713 | `bda7c07a151a8f5f` |
 | `Yuwanovo.Editor.asmdef` | 16 | 379 | `d0634ecb9cece6ee` |
 | `YuwanovoSession.cs` | 27 | 816 | `ff0140f8eda074b1` |
 | `YuwanovoSettings.cs` | 139 | 4,677 | `9075ecd8036fde92` |
 | `YuwanovoTuner.shader` | 576 | 25,245 | `2b1631ac56841942` |
 | `YuwanovoWindow.cs` | 206 | 7,556 | `ab034ba4c3a924bc` |
-| **合计** | **6,622** | **287,113** | — |
+| **合计** | **6,658** | **288,575** | — |
 
 ### 6.3 构建 / 运行验证（Unity 2022.3.22f1，Windows x64）
 
@@ -207,7 +208,7 @@
 - **README 横幅**：无头浏览器渲染 `docs/assets/banner.svg`（1260×400 画面截图）自检通过：标题/副标题/胶囊标签/右侧卡片插画无重叠或溢出；SVG 无外部图片/字体/外链。
 - **多语言 README**：三语顶部/底部互跳链接目标文件存在；`README_EN.md` / `README_JP.md` 经 GitHub Markdown API 渲染包含标题、章节与语言切换链接。
 - **参数统计评级（2026-12-22 增补）**：在临时 Unity 2022.3.22f1 工程中分别验证 SDK 3.10.1、SDK 3.10.7 以及无 SDK 干净工程；C# 编译 **0 error**。评级边界对照 235（3.10.1）/ 262（3.10.7）项，**0 不匹配**；SDK 读取链路测试 `_statsFromSdk=True`，官方评级类别收集数 30（3.10.1）/ 33（3.10.7）。临时工程不进入仓库。
-- **贴图优化「隔离查看」（2026-12-28 增补）**：在同一类临时 Unity 2022.3.22f1 工程中编译 **0 error**；Dev 探针检查 Scene 视图隔离激活、目标可见/非目标隐藏、同组再点退出、切换目标、退出恢复、`ResetState` 清理、空列表、切换模型/扫描全场景退出、同模型 `Rescan` 保留隔离等 **34 项断言全部通过**。未做真实鼠标点击/截图，详见 §3.10。
+- **贴图优化「隔离查看」（2026-12-28 增补）**：在同一类临时 Unity 2022.3.22f1 工程中编译 **0 error**；Dev 探针检查 Scene 视图隔离激活、目标可见/非目标隐藏、同组再点退出、切换目标、退出恢复、`ResetState` 清理、空列表、切换模型/扫描全场景退出、同模型 `Rescan` 保留隔离，以及最上级范围（贴图只被配饰使用时隔离/框选模型根、兄弟对象保留、其它根隐藏、扫全场景取场景根）等 **48 项断言全部通过**。未做真实鼠标点击/截图，详见 §3.10。
 - 说明：作者本机主要 Unity 工程当前存在其它实验脚本的既有编译错误，Unity 不会刷新编译；因此本次验证使用干净临时工程，且仅验证本仓库 `Editor/` 源码（与主工程中 9 个源文件哈希一致）。该临时工程不进入仓库。
 - 调色算法回归：本次只修改了函数名、等价表达式与注释，数值等价验证通过；此前已与 Photoshop 逐项对照的行为（明度、色阶、色彩平衡、可选颜色、相对色转换、灰度、不透明度）保持不变。
 - **未执行**：GitHub `tag` / `Release`、unitypackage / zip 重新打包与 `SHA256SUMS.txt`（按规范等待仓库主人确认后执行）。仓库中已有的旧版 `.unitypackage` 不随仓库提交。

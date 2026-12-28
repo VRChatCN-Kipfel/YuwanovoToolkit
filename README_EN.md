@@ -57,7 +57,7 @@ While editing a VRChat avatar, you may bounce between several windows in a singl
 | **One-click compression** | Only handles textures that can still be compressed: uncompressed → DXT1/DXT5 + Crunch; compressed without Crunch → add Crunch only; **resolution and mip settings are not touched**; sizes not divisible by 4, too small or read-only inside Packages are skipped automatically |
 | **Backup / restore** | Before changing, `.meta` is backed up to `Library/Yuwanovo/Backups/<time>/` (with `manifest.json`); supports **Undo last change** and restore image (back to uncompressed) |
 | **Locate** | Each texture offers **Locate texture** or **Locate object** to jump to the texture or to the scene object using it; an exclude list leaves unwanted textures out of grouped totals |
-| **Isolate view** | Added **Isolate view** next to each texture row in Optimize mode: temporarily shows only the scene objects using that texture in the Scene view and frames them; click **Exit isolation** to restore. Only Scene-view visibility changes — no scene/material/texture data is modified; isolation exits automatically when leaving Optimize mode, switching models or closing the window |
+| **Isolate view** | Added **Isolate view** next to each texture row in Optimize mode: temporarily shows only the top-level object of the model using that texture in the Scene view (the loaded root for a single model, or the scene root containing those objects in whole-scene scan mode) and selects/frames it; click **Exit isolation** to restore. Only Scene-view visibility changes — no scene/material/texture data is modified; isolation exits automatically when leaving Optimize mode, switching models or closing the window |
 
 > Single-channel textures such as **R8 / A8 / R16** are already optimal formats and are never misclassified as compressible; package / VRAM estimates stay honest.
 
@@ -180,7 +180,7 @@ The worst fear with an avatar tool is "one click and my assets are gone". This t
 ## 🏗️ Technical overview
 
 - **Editor-only C#** (Unity 2022.3 LTS / C# 9 / .NET Standard 2.1, IMGUI); namespace `Yuwanovo`; assembly `Yuwanovo.Editor` (Editor platform only).
-- **`Editor/`: 9 source files, ~6.6k lines** — 7 C# files (window, texture optimizer, texture color tuner, performance stats, PhysBone stats, session, settings) + 1 asmdef + 1 shader, with `.meta`.
+- **`Editor/`: 9 source files, ~6.7k lines** — 7 C# files (window, texture optimizer, texture color tuner, performance stats, PhysBone stats, session, settings) + 1 asmdef + 1 shader, with `.meta`.
 - **Color tuning rendering**: `Hidden/Yuwanovo/TextureTuner` shader (HSL math in sRGB; gamut mapping reduces saturation instead of clipping channels; lightness, grayscale, opacity, levels, color balance, selective color, colorize and relative color conversion all live in the shader); preview and bake share the same shader; baking uses an sRGB RenderTexture so PNG colors are correct.
 - **Live preview**: original texture → temporary RT (Blit with parameters) → temporarily written into material slots; texture list + left square preview + scene model update together; restored automatically on stop/crash.
 - **Texture optimizer**: edits `maxTextureSize` / `textureCompression` / `crunchedCompression` / `compressionQuality` through `TextureImporter` and calls `SaveAndReimport()`; `.meta` backup + `manifest.json` enable restore.

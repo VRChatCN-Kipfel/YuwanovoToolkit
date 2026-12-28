@@ -168,6 +168,8 @@ foreach ($f in $reqEditor) {
   - `TextureOptimizerModule`：按材质槽去重、显存核算（导入格式+mip）、`TextureImporter` 写法；
     备份/还原链路（`Library/Yuwanovo/Backups` + `manifest.json`）不得破坏。
     隔离查看只调用 `SceneVisibilityManager.Isolate` / `ExitIsolation` 改变 Scene 视图可见性，不得改场景对象/材质/贴图数据；
+    隔离范围必须是贴图所在模型的最上级对象（单模型用 `_root`，扫全场景用包含目标的场景根），不能只隔离使用贴图的 Renderer 对象；
+    隔离后选中/框住该最上级对象，原「定位层级」仍只定位使用贴图的部件。
     离开优化模式、切换/扫描模型、关闭窗口、域重载时必须 `ExitSceneIsolation()`；压缩后同模型 `Rescan` 要保留隔离。
   - `TextureTunerModule`：实时预览（临时 RT → 材质引用，`_previewBackup` / `StopPreviewGlobal` /
     `RecoverPreviewState`）；烘焙写出新 PNG（sRGB RT、Alpha 正确、导入 `alphaIsTransparency`）；
