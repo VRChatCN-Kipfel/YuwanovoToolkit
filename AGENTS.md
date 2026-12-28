@@ -171,6 +171,7 @@ foreach ($f in $reqEditor) {
     隔离范围必须是贴图对象所在的最上级分组（模型根下一级；扫全场景为场景根下一级；目标直接挂在根下时取自身），
     不能只隔离使用贴图的 Renderer 对象，也不能一律隔离整个模型根；
     隔离后选中/框住该分组，原「定位层级」仍只定位使用贴图的部件。
+    激活隔离后还要打开/切到 Inspector（`Window/General/Inspector`）显示选中分组；对象锁定状态保持 Unity 原有行为。
     离开优化模式、切换/扫描模型、关闭窗口、域重载时必须 `ExitSceneIsolation()`；压缩后同模型 `Rescan` 要保留隔离。
   - `TextureTunerModule`：实时预览（临时 RT → 材质引用，`_previewBackup` / `StopPreviewGlobal` /
     `RecoverPreviewState`）；烘焙写出新 PNG（sRGB RT、Alpha 正确、导入 `alphaIsTransparency`）；

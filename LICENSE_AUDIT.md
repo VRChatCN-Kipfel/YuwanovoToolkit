@@ -3,7 +3,7 @@
 - **项目**：YuwanovoToolkit — https://github.com/VRChatCN-Kipfel/YuwanovoToolkit
 - **版本**：v1.0.0（首次开源版本）
 - **审核日期**：2026-12-20（2026-12-22 增补参数统计官方评级复核；2026-12-28 增补隔离查看）
-- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,672 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
+- **审核对象**：仓库 `Editor/` 下全部源码（7 个 C# + 1 个 `.asmdef` + 1 个 `.shader`，合计 6,694 行）、全部公开文档（含三语 README：`README.md` / `README_EN.md` / `README_JP.md`），以及 `docs/assets/` 自绘原创素材
 - **审核执行**：自动化代理（受仓库主人 TsumireNyaOfficial 委托）；审核结论由仓库主人复核
 - **声明**：本报告为工程合规自查记录，不构成法律意见；如需商业分发请按自身情况获得法律意见。
 
@@ -133,12 +133,12 @@
 ### 3.10 [信息] 贴图优化新增「隔离查看」（2026-12-28）
 
 - **目的**：压缩贴图时直接在 Scene 视图查看使用该贴图的对象，不必反复定位/重开层级。
-- **实现**：`TextureOptimizerModule.DrawOptimizeRow` 的「定位贴图 / 定位层级」旁新增第三个按钮；点击时调用 Unity Editor 内置的 `SceneVisibilityManager.instance.Isolate(targets, true)`，隔离这张贴图对象所在的最上级分组（模型根下一级，例如衣服目录；扫全场景时为场景根下一级；目标直接挂在根下时取目标自身），再复用原有 `FocusObjects` 选中并框住这个分组；再次点击调用 `ExitIsolation()` 恢复。离开优化模式、切换/扫描模型、关窗、程序集重载时通过 `ExitSceneIsolation()` 自动退出。
+- **实现**：`TextureOptimizerModule.DrawOptimizeRow` 的「定位贴图 / 定位层级」旁新增第三个按钮；点击时调用 Unity Editor 内置的 `SceneVisibilityManager.instance.Isolate(targets, true)`，隔离这张贴图对象所在的最上级分组（模型根下一级，例如衣服目录；扫全场景时为场景根下一级；目标直接挂在根下时取目标自身），再复用原有 `FocusObjects` 选中并框住这个分组，并执行 `Window/General/Inspector` 让检查器打开/切过来显示该分组；再次点击调用 `ExitIsolation()` 恢复。离开优化模式、切换/扫描模型、关窗、程序集重载时通过 `ExitSceneIsolation()` 自动退出。
 - **范围修正（2026-12-28）**：初版隔离的是使用这张贴图的 Renderer 对象，贴图仅用于配饰时会只显示配饰；后来改为最上级模型根，又会一直显示整只模型；最终由 `GetIsolationScope` 取模型根/场景根下的**一级分组**（例如衣物分组），隔离与框选都使用该范围；按钮状态也按隔离范围判断。原「定位层级」仍只定位使用贴图的部件。
-- **数据安全**：只改变 Scene 视图的可见性状态，不移动/复制场景对象，不修改父子层级、Layer、Renderer、材质、贴图或导入设置；不新建窗口、不克隆模型。退出使用 Unity 的 `ExitIsolation()`，恢复隔离前的可见性状态。压缩/应用后对同一模型的 `Rescan` 保留隔离（不退出），以便立即查看压缩结果。
+- **数据安全**：只改变 Scene 视图的可见性状态，不移动/复制场景对象，不修改父子层级、Layer、Renderer、材质、贴图或导入设置；不新建预览窗口、不克隆模型（仅在 Inspector 未打开时显示 Unity 自带的检查器窗口）。退出使用 Unity 的 `ExitIsolation()`，恢复隔离前的可见性状态。压缩/应用后对同一模型的 `Rescan` 保留隔离（不退出），以便立即查看压缩结果。
 - **兼容与边界**：原「定位贴图」（`PingObject`）和「定位层级」（`FocusObjects`）逻辑未改；后者仍选中并框住使用该贴图的部件。若点击时 Scene 视图已有其它隔离（如手动 Shift+H），会先退出旧隔离再隔离当前范围；「隔离查看」只作用于 Scene 视图，不影响 Game 视图。
 - **许可**：只调用 Unity Editor 自带 API，不引入第三方库、素材或 SDK 文件，许可结论不变。
-- **验证**：临时 Unity 2022.3.22f1 工程编译 0 error；无头 Dev 探针直接调用 `ToggleSceneIsolation` / `ExitSceneIsolation` / `GetIsolationScope` / `Rescan` / `Load` / `LoadScene` / `ResetState`，回读 `SceneVisibilityManager`、`_isolateTargets`、Selection 与目标对象可见性：基础 26 项 + 重扫/切换模型 8 项 + 最上级分组范围 22 项，**共 56 项断言全部通过**；其中范围探针验证贴图只被衣服目录子物体使用时，隔离和选中/框住的都是该衣服一级分组，同组兄弟可见、其它分组和根下同级对象隐藏；跨两个分组时两个分组一起隔离；扫全场景时取场景根下一级分组；对象直接挂在根下时取自身。**未做**：真实鼠标点击与按钮截图（本轮为无头验证），以及真实玩家模型上的长时间交互测试。
+- **验证**：临时 Unity 2022.3.22f1 工程编译 0 error；无头 Dev 探针直接调用 `ToggleSceneIsolation` / `ExitSceneIsolation` / `GetIsolationScope` / `Rescan` / `Load` / `LoadScene` / `ResetState`，回读 `SceneVisibilityManager`、`_isolateTargets`、Selection 与目标对象可见性：基础 26 项 + 重扫/切换模型 8 项 + 最上级分组范围 22 项，**共 56 项断言全部通过**；其中范围探针验证贴图只被衣服目录子物体使用时，隔离和选中/框住的都是该衣服一级分组，同组兄弟可见、其它分组和根下同级对象隐藏；跨两个分组时两个分组一起隔离；扫全场景时取场景根下一级分组；对象直接挂在根下时取自身。Inspector 自动打开通过 Unity 内置菜单执行；无头环境会跳过，未做带界面的点击实测。**未做**：真实鼠标点击与按钮截图（本轮为无头验证），以及真实玩家模型上的长时间交互测试。
 
 ---
 
@@ -188,14 +188,14 @@
 |---|---:|---:|---|
 | `ModelStatsModule.cs` | 1,070 | 53,638 | `2aece785a8fc9cc7` |
 | `PhysBoneStatsModule.cs` | 685 | 28,084 | `f2dc936a7b5363c4` |
-| `TextureOptimizerModule.cs` | 2,636 | 112,269 | `920f1db63b506443` |
+| `TextureOptimizerModule.cs` | 2,658 | 113,364 | `5ecddd298c93d75c` |
 | `TextureTunerModule.cs` | 1,317 | 56,713 | `bda7c07a151a8f5f` |
 | `Yuwanovo.Editor.asmdef` | 16 | 379 | `d0634ecb9cece6ee` |
 | `YuwanovoSession.cs` | 27 | 816 | `ff0140f8eda074b1` |
 | `YuwanovoSettings.cs` | 139 | 4,677 | `9075ecd8036fde92` |
 | `YuwanovoTuner.shader` | 576 | 25,245 | `2b1631ac56841942` |
 | `YuwanovoWindow.cs` | 206 | 7,556 | `ab034ba4c3a924bc` |
-| **合计** | **6,672** | **289,377** | — |
+| **合计** | **6,694** | **290,472** | — |
 
 ### 6.3 构建 / 运行验证（Unity 2022.3.22f1，Windows x64）
 
@@ -208,7 +208,7 @@
 - **README 横幅**：无头浏览器渲染 `docs/assets/banner.svg`（1260×400 画面截图）自检通过：标题/副标题/胶囊标签/右侧卡片插画无重叠或溢出；SVG 无外部图片/字体/外链。
 - **多语言 README**：三语顶部/底部互跳链接目标文件存在；`README_EN.md` / `README_JP.md` 经 GitHub Markdown API 渲染包含标题、章节与语言切换链接。
 - **参数统计评级（2026-12-22 增补）**：在临时 Unity 2022.3.22f1 工程中分别验证 SDK 3.10.1、SDK 3.10.7 以及无 SDK 干净工程；C# 编译 **0 error**。评级边界对照 235（3.10.1）/ 262（3.10.7）项，**0 不匹配**；SDK 读取链路测试 `_statsFromSdk=True`，官方评级类别收集数 30（3.10.1）/ 33（3.10.7）。临时工程不进入仓库。
-- **贴图优化「隔离查看」（2026-12-28 增补）**：在同一类临时 Unity 2022.3.22f1 工程中编译 **0 error**；Dev 探针检查 Scene 视图隔离激活、目标可见/非目标隐藏、同组再点退出、切换目标、退出恢复、`ResetState` 清理、空列表、切换模型/扫描全场景退出、同模型 `Rescan` 保留隔离，以及最上级分组范围（衣服目录分组成为隔离/框选目标、同组兄弟保留、其它分组/根下同级隐藏、多分组、扫全场景取场景根下一级、直接子对象取自身）等 **56 项断言全部通过**。未做真实鼠标点击/截图，详见 §3.10。
+- **贴图优化「隔离查看」（2026-12-28 增补）**：在同一类临时 Unity 2022.3.22f1 工程中编译 **0 error**；Dev 探针检查 Scene 视图隔离激活、目标可见/非目标隐藏、同组再点退出、切换目标、退出恢复、`ResetState` 清理、空列表、切换模型/扫描全场景退出、同模型 `Rescan` 保留隔离，以及最上级分组范围（衣服目录分组成为隔离/框选目标、同组兄弟保留、其它分组/根下同级隐藏、多分组、扫全场景取场景根下一级、直接子对象取自身）等 **56 项断言全部通过**。Inspector 自动打开未做 GUI 实测；未做真实鼠标点击/截图，详见 §3.10。
 - 说明：作者本机主要 Unity 工程当前存在其它实验脚本的既有编译错误，Unity 不会刷新编译；因此本次验证使用干净临时工程，且仅验证本仓库 `Editor/` 源码（与主工程中 9 个源文件哈希一致）。该临时工程不进入仓库。
 - 调色算法回归：本次只修改了函数名、等价表达式与注释，数值等价验证通过；此前已与 Photoshop 逐项对照的行为（明度、色阶、色彩平衡、可选颜色、相对色转换、灰度、不透明度）保持不变。
 - **未执行**：GitHub `tag` / `Release`、unitypackage / zip 重新打包与 `SHA256SUMS.txt`（按规范等待仓库主人确认后执行）。仓库中已有的旧版 `.unitypackage` 不随仓库提交。

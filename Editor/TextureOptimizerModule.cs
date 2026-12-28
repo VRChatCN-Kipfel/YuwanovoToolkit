@@ -338,6 +338,27 @@ namespace Yuwanovo
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
         }
 
+        /// <summary>打开/切到 Inspector（检查器），让选中的最上级分组可见；无界面环境跳过。</summary>
+        private static void ShowInspectorWindow()
+        {
+            if (Application.isBatchMode) return;
+
+            // 与 Window > General > Inspector（Ctrl+3）一致；已存在则切到该标签
+            if (EditorApplication.ExecuteMenuItem("Window/General/Inspector")) return;
+
+            System.Type inspectorType = System.Type.GetType("UnityEditor.InspectorWindow, UnityEditor.CoreModule");
+            if (inspectorType == null)
+            {
+                System.Reflection.Assembly[] assemblies = System.AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < assemblies.Length; i++)
+                {
+                    inspectorType = assemblies[i].GetType("UnityEditor.InspectorWindow");
+                    if (inspectorType != null) break;
+                }
+            }
+            if (inspectorType != null) EditorWindow.GetWindow(inspectorType);
+        }
+
         /// <summary>隔离当前贴图所在的最上级分组（模型根下一级，含子物体）并框选；当前已隔离同一范围时退出。</summary>
         private static void ToggleSceneIsolation(List<GameObject> targets)
         {
@@ -374,6 +395,7 @@ namespace Yuwanovo
 
             FocusObjects(scope);
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+            ShowInspectorWindow();
         }
 
         // ---------------- 排除项 ----------------
@@ -1569,7 +1591,7 @@ namespace Yuwanovo
                             isolated ? "退出隔离" : "隔离查看",
                             isolated
                                 ? "退出隔离，恢复 Scene 视图原来的可见性"
-                                : "在 Scene 视图里临时只显示这张贴图所在的最上级分组（模型根下一级，如衣服目录），并选中框住（不改场景/材质/贴图数据）");
+                                : "在 Scene 视图里临时只显示这张贴图所在的最上级分组（模型根下一级，如衣服目录），选中框住并打开检查器（不改场景/材质/贴图数据）");
                         if (GUILayout.Button(isoLabel, EditorStyles.miniButton, GUILayout.Width(72f), GUILayout.Height(22f)))
                         {
                             ToggleSceneIsolation(isoTargets);
