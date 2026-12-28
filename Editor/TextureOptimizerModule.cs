@@ -143,7 +143,7 @@ namespace Yuwanovo
         private static readonly HashSet<int> _openGroups = new HashSet<int>();
 
         // 隔离查看状态：只改 Scene 视图可见性，不改场景对象 / 材质 / 贴图数据；
-        // _isolateTargets 存的是实际隔离的最上级对象（模型根 / 场景根），不是贴图的 Renderer 对象
+        // _isolateTargets 存的是实际隔离的最上级分组（模型根/场景根下一级目录），不是根对象，也不是贴图的 Renderer 对象
         private static bool _isolateActive;
         private static readonly List<GameObject> _isolateTargets = new List<GameObject>();
 
@@ -236,26 +236,40 @@ namespace Yuwanovo
             if (sv != null) sv.FrameSelected();
         }
 
-        /// <summary>贴图所在的最上级对象：单模型取载入根，扫全场景取包含该对象的最上级场景根。</summary>
+        /// <summary>
+        /// 贴图对象所在的最上级分组：在模型根（扫全场景时为场景根）下取一级子物体。
+        /// 例如 Kipfel/001.BlackRed/Onepiece 会取 001.BlackRed；目标直接挂在根下时取目标自身。
+        /// </summary>
         private static List<GameObject> GetIsolationScope(List<GameObject> targets)
         {
             var roots = new List<GameObject>();
             if (targets == null || targets.Count == 0) return roots;
 
-            if (_root != null)
-            {
-                roots.Add(_root);
-                return roots;
-            }
-
             var seen = new HashSet<int>();
+            Transform modelRoot = _root != null ? _root.transform : null;
             for (int i = 0; i < targets.Count; i++)
             {
                 GameObject go = targets[i];
                 if (go == null) continue;
                 Transform t = go.transform;
-                while (t.parent != null) t = t.parent;
-                if (seen.Add(t.gameObject.GetInstanceID())) roots.Add(t.gameObject);
+
+                Transform baseRoot = modelRoot;
+                if (baseRoot == null)
+                {
+                    baseRoot = t;
+                    while (baseRoot.parent != null) baseRoot = baseRoot.parent;
+                }
+
+                // 从目标向上走，停在 baseRoot 的下一级；目标就是 baseRoot 时退回 baseRoot 本身
+                Transform child = t;
+                Transform cur = t.parent;
+                while (cur != null && cur != baseRoot)
+                {
+                    child = cur;
+                    cur = cur.parent;
+                }
+                GameObject scope = cur == baseRoot ? child.gameObject : baseRoot.gameObject;
+                if (seen.Add(scope.GetInstanceID())) roots.Add(scope);
             }
             if (roots.Count == 0)
             {
@@ -324,7 +338,7 @@ namespace Yuwanovo
             UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
         }
 
-        /// <summary>隔离当前贴图所在的最上级对象（含子物体）并框选；当前已隔离同一范围时退出。</summary>
+        /// <summary>隔离当前贴图所在的最上级分组（模型根下一级，含子物体）并框选；当前已隔离同一范围时退出。</summary>
         private static void ToggleSceneIsolation(List<GameObject> targets)
         {
             if (targets == null) return;
@@ -1555,7 +1569,7 @@ namespace Yuwanovo
                             isolated ? "退出隔离" : "隔离查看",
                             isolated
                                 ? "退出隔离，恢复 Scene 视图原来的可见性"
-                                : "在 Scene 视图里临时只显示这张贴图所在模型的最上级对象，并选中框住（不改场景/材质/贴图数据）");
+                                : "在 Scene 视图里临时只显示这张贴图所在的最上级分组（模型根下一级，如衣服目录），并选中框住（不改场景/材质/贴图数据）");
                         if (GUILayout.Button(isoLabel, EditorStyles.miniButton, GUILayout.Width(72f), GUILayout.Height(22f)))
                         {
                             ToggleSceneIsolation(isoTargets);
