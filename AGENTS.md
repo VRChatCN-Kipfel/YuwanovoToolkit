@@ -167,6 +167,8 @@ foreach ($f in $reqEditor) {
   - `YuwanovoSession`：跨模块共享当前模型；`YuwanovoSettings`：本机 JSON 设置，不写注册表/不联网。
   - `TextureOptimizerModule`：按材质槽去重、显存核算（导入格式+mip）、`TextureImporter` 写法；
     备份/还原链路（`Library/Yuwanovo/Backups` + `manifest.json`）不得破坏。
+    隔离查看只调用 `SceneVisibilityManager.Isolate` / `ExitIsolation` 改变 Scene 视图可见性，不得改场景对象/材质/贴图数据；
+    离开优化模式、切换/扫描模型、关闭窗口、域重载时必须 `ExitSceneIsolation()`；压缩后同模型 `Rescan` 要保留隔离。
   - `TextureTunerModule`：实时预览（临时 RT → 材质引用，`_previewBackup` / `StopPreviewGlobal` /
     `RecoverPreviewState`）；烘焙写出新 PNG（sRGB RT、Alpha 正确、导入 `alphaIsTransparency`）；
     `ParamSnapshot` 必须覆盖全部参数（含色阶/色彩平衡/可选颜色）。

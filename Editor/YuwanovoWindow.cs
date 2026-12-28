@@ -49,6 +49,8 @@ namespace Yuwanovo
             AssemblyReloadEvents.beforeAssemblyReload -= TextureTunerModule.StopPreviewGlobal;
             AssemblyReloadEvents.beforeAssemblyReload += TextureTunerModule.StopPreviewGlobal;
             TextureOptimizerModule.ResetState();   // 贴图模块的状态都是 static，必须手动清
+            AssemblyReloadEvents.beforeAssemblyReload -= TextureOptimizerModule.ExitSceneIsolation;
+            AssemblyReloadEvents.beforeAssemblyReload += TextureOptimizerModule.ExitSceneIsolation;
 
             // 每次打开都回到默认页（贴图优化器），不做"上次页面"记忆
             _current = 0;
@@ -61,6 +63,9 @@ namespace Yuwanovo
             // 关窗必须把预览用的贴图引用还原，否则材质会指向已销毁的 RenderTexture
             TextureTunerModule.StopPreviewGlobal();
             AssemblyReloadEvents.beforeAssemblyReload -= TextureTunerModule.StopPreviewGlobal;
+            // 关窗/域重载时退出「隔离查看」，恢复 Scene 视图原来的可见性
+            TextureOptimizerModule.ExitSceneIsolation();
+            AssemblyReloadEvents.beforeAssemblyReload -= TextureOptimizerModule.ExitSceneIsolation;
         }
 
         /// <summary>功能注册表。顺序 = 导航栏顺序。</summary>
@@ -167,6 +172,8 @@ namespace Yuwanovo
 
         private void DrawContent()
         {
+            if (!_optimizeMode) TextureOptimizerModule.ExitSceneIsolation();
+
             if (_optimizeMode)
             {
                 // 优化页自己管理「上半列表 / 下半控件区」，不套外层滚动

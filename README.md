@@ -55,6 +55,7 @@
 | **一键压缩** | 只处理还能压的贴图：未压缩的 → DXT1/DXT5 + Crunch；已压缩但没开 Crunch 的 → 只补 Crunch；**不动分辨率与 mip**；尺寸非 4 倍数/过小、Packages 内只读的自动跳过 |
 | **备份 / 还原** | 修改前把 `.meta` 备份到 `Library/Yuwanovo/Backups/<时间>/`（带 `manifest.json`）；可「撤销上次修改」或还原图像（恢复为不压缩）|
 | **定位** | 每张贴图可「定位贴图」或「定位物体」直达使用它的场景对象；也可把不想统计的贴图放进排除列表 |
+| **隔离查看** | 优化模式里每张贴图旁新增「隔离查看」：在 Scene 视图临时只显示使用该贴图的场景对象并自动框选；再点「退出隔离」恢复。只改变 Scene 视图可见性，不改场景/材质/贴图数据；离开优化模式、切换模型或关窗时自动退出 |
 
 > R8 / A8 / R16 这类**单通道贴图**本身已是最优格式，不会被误算为「可压缩」；包体/显存也不会因此虚高。
 
@@ -179,7 +180,7 @@ yuwanovo → 模型工具
 ## 🏗️ 技术一览
 
 - **Editor-only C#**（Unity 2022.3 LTS / C# 9 / .NET Standard 2.1、IMGUI）；命名空间 `Yuwanovo`；程序集 `Yuwanovo.Editor`（仅 Editor 平台）。
-- **`Editor/` 9 个源文件 ~6.5k 行**：7 个 C#（窗口、贴图优化、贴图调色、参数统计、PhysBone 统计、会话、设置）+ 1 个 asmdef + 1 个 shader，含 `.meta`。
+- **`Editor/` 9 个源文件 ~6.6k 行**：7 个 C#（窗口、贴图优化、贴图调色、参数统计、PhysBone 统计、会话、设置）+ 1 个 asmdef + 1 个 shader，含 `.meta`。
 - **贴图调色渲染**：`Hidden/Yuwanovo/TextureTuner` shader（sRGB 空间 HSL 运算；色域映射：超 sRGB 时降饱和而非逐通道裁切；明度/灰度/不透明度/色阶/色彩平衡/可选颜色/着色/相对色转换都在 shader 内完成）；预览与烘焙共用同一 shader；烘焙使用 sRGB RenderTexture 保证 PNG 颜色正确。
 - **实时预览**：原图 → 临时 RT（按参数 Blit）→ 临时写入材质槽；贴图列表 + 左侧方形预览 + 场景模型同步；关闭预览/崩溃后自动恢复。
 - **贴图优化**：通过 `TextureImporter` 修改 `maxTextureSize` / `textureCompression` / `crunchedCompression` / `compressionQuality` 并 `SaveAndReimport()`；`.meta` 备份 + `manifest.json` 支持还原。
